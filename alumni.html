@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Alumni Panel — DYEDC Anantnag Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#2B4C7E;--primary-dk:#1B3A5C;--primary-lt:#EDF2F8;
+  --accent:#C4922A;--accent-lt:#FDF6E8;
+  --green:#1A8A6A;--green-lt:#E6F5F0;
+  --red:#D04048;--red-lt:#FCECED;
+  --purple:#2D6B7A;--purple-lt:#E7F1F2;
+  --orange:#E67E22;--orange-lt:#FEF5E7;
+  --bg:#F0F2F5;--white:#FFFFFF;
+  --border:#E2E8F0;
+  --text:#1E2D3D;--text2:#4A5568;--text3:#718096;--text4:#A0AEC0;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.1);
+  --radius:10px;
+}
+html{font-size:15px}
+body{font-family:'Open Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+/* ── LOADING SCREEN ── */
+.auth-loading{position:fixed;inset:0;background:linear-gradient(135deg,#1B3A5C 0%,#2B4C7E 50%,#3B5E9E 100%);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:16px;color:#fff}
+.auth-loading.hidden{display:none}
+.auth-loading-spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.auth-loading p{font-size:.9rem;opacity:.8}
+
+/* ── SIDEBAR ── */
+.sidebar{width:260px;background:var(--primary-dk);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s;overflow-y:auto}
+.sidebar-header{padding:20px 22px;border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0}
+.sidebar-logo{font-size:1.5rem;margin-bottom:6px}
+.sidebar-header h2{font-size:1rem;font-weight:700;letter-spacing:.02em}
+.sidebar-header small{font-size:.72rem;color:rgba(255,255,255,.5);display:block;margin-top:2px}
+.sidebar-nav{flex:1;padding:14px 0}
+.sidebar-nav a{display:flex;align-items:center;gap:12px;padding:11px 22px;color:rgba(255,255,255,.7);font-size:.85rem;font-weight:500;cursor:pointer;transition:all .15s;text-decoration:none;border-left:3px solid transparent}
+.sidebar-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidebar-nav a.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--accent)}
+.sidebar-nav a svg{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.sidebar-nav a.active svg{opacity:1}
+.sidebar-footer{padding:16px 22px;border-top:1px solid rgba(255,255,255,.1);font-size:.78rem;color:rgba(255,255,255,.5);flex-shrink:0}
+.sidebar-footer a{color:var(--accent);cursor:pointer;text-decoration:none;display:block;margin-bottom:4px}
+
+/* ── LAYOUT ── */
+.main{flex:1;margin-left:260px;display:flex;flex-direction:column}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar h1{font-size:1.15rem;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-user{font-size:.82rem;color:var(--text2)}
+.content{padding:28px;flex:1}
+.panel{display:none}.panel.active{display:block}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 18px;border:none;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dk)}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:#a67b1e}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#147554}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#b8323a}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:5px 12px;font-size:.75rem}
+
+/* ── CARDS ── */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;margin-bottom:24px}
+.card h3{font-size:.98rem;font-weight:700;margin-bottom:18px;color:var(--text)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.card-head h3{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:var(--white);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);border-left:4px solid var(--primary)}
+.stat-card.accent{border-left-color:var(--accent)}
+.stat-card.green{border-left-color:var(--green)}
+.stat-card.purple{border-left-color:var(--purple)}
+.stat-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:6px}
+.stat-value{font-size:1.7rem;font-weight:700;line-height:1}
+.stat-sub{font-size:.7rem;color:var(--text4);margin-top:4px}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
+.form-group textarea{resize:vertical;min-height:80px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.checkrow{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.checkrow input{width:auto}
+
+/* ── TABLE ── */
+.tbl-wrap{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px}
+.tbl-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.tbl-head h3{font-size:.92rem;font-weight:700}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:10px 14px;text-align:left;font-size:.82rem;border-bottom:1px solid var(--border)}
+th{font-weight:600;color:var(--text3);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;background:var(--bg)}
+tr:hover{background:rgba(43,76,126,.02)}
+tr:last-child td{border-bottom:none}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600}
+.badge-green{background:var(--green-lt);color:var(--green)}
+.badge-red{background:var(--red-lt);color:var(--red)}
+.badge-orange{background:var(--orange-lt);color:var(--orange)}
+.badge-blue{background:var(--primary-lt);color:var(--primary)}
+.badge-purple{background:var(--purple-lt);color:var(--purple)}
+.badge-gold{background:var(--accent-lt);color:var(--accent)}
+
+/* ── ALUMNI DIRECTORY CARDS ── */
+.acard{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.acard-avatar{width:48px;height:48px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.1rem;margin-bottom:10px}
+.acard-name{font-size:.92rem;font-weight:700;color:var(--text)}
+.acard-meta{font-size:.78rem;color:var(--text3);margin-top:3px}
+.acard-exp{font-size:.8rem;color:var(--text2);margin-top:8px;line-height:1.5}
+.acard-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+
+/* ── DISCUSSION ── */
+.disc-item{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:12px;cursor:pointer;transition:box-shadow .15s}
+.disc-item:hover{box-shadow:var(--shadow-md)}
+.disc-title{font-size:.92rem;font-weight:700;color:var(--text)}
+.disc-meta{font-size:.76rem;color:var(--text3);margin-top:4px}
+.disc-detail{display:none}
+.disc-detail.open{display:block}
+.reply-list{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.reply-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.reply-item:last-child{border-bottom:none}
+.reply-author{font-size:.78rem;font-weight:600;color:var(--primary)}
+.reply-text{font-size:.82rem;color:var(--text2);margin-top:2px}
+
+/* ── CAREER ── */
+.career-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;border-top:3px solid var(--primary)}
+.career-card.green{border-top-color:var(--green)}
+.career-card.purple{border-top-color:var(--purple)}
+.career-card.accent{border-top-color:var(--accent)}
+.career-card h4{font-size:.88rem;font-weight:700;margin-bottom:4px}
+.career-card p{font-size:.78rem;color:var(--text3);line-height:1.5}
+
+/* ── WELCOME BANNER ── */
+.welcome-banner{background:linear-gradient(135deg,var(--primary) 0%,#3B6EA6 100%);color:#fff;border-radius:var(--radius);padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.welcome-banner h2{font-size:1.15rem;font-weight:700;margin-bottom:4px}
+.welcome-banner p{font-size:.84rem;opacity:.85}
+.welcome-banner .badge-light{background:rgba(255,255,255,.2);color:#fff;padding:5px 14px;border-radius:20px;font-size:.75rem;font-weight:600}
+
+/* ── EMPTY ── */
+.empty-msg{padding:40px;text-align:center;color:var(--text4);font-size:.85rem}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--primary);color:#fff;padding:14px 22px;border-radius:10px;font-size:.85rem;box-shadow:var(--shadow-md);transform:translateY(100px);opacity:0;transition:all .3s;z-index:2000}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:var(--red)}
+.toast.success{background:var(--green)}
+
+/* ── SEARCH ── */
+.search-bar{padding:9px 14px;border:1px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;width:100%;margin-bottom:18px}
+.search-bar:focus{outline:none;border-color:var(--primary)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:1000}
+.modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:14px;width:540px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.25)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff}
+.modal-head h3{font-size:.95rem;font-weight:700}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text3)}
+.modal-body{padding:20px}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:#fff}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .frow2,.grid2{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .hamburger{display:block !important}
+}
+.hamburger{display:none;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="auth-loading" id="authLoading">
+  <div style="font-size:2.4rem">&#127979;</div>
+  <div class="auth-loading-spinner"></div>
+  <p>Verifying your session...</p>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">&#127979;</div>
+    <h2>Alumni Panel</h2>
+    <small id="sidebarName">DYEDC Anantnag Portal</small>
+  </div>
+  <nav class="sidebar-nav">
+    <a class="active" id="nav-dashboard" onclick="showPanel('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a id="nav-profile" onclick="showPanel('profile',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      My Profile
+    </a>
+    <a id="nav-directory" onclick="showPanel('directory',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+      Alumni Directory
+    </a>
+    <a id="nav-mentorship" onclick="showPanel('mentorship',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Mentorship Requests
+      <span id="mentorBadge" style="display:none;margin-left:auto;background:var(--accent);color:#fff;border-radius:20px;font-size:.65rem;padding:2px 7px;font-weight:700">0</span>
+    </a>
+    <a id="nav-events" onclick="showPanel('events',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Events
+    </a>
+    <a id="nav-discussions" onclick="showPanel('discussions',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Discussions
+    </a>
+    <a id="nav-career" onclick="showPanel('career',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      Career Guidance
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/" target="_blank">&#8592; Public Portal</a>
+    <a onclick="doLogout()">&#9211; Logout</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main" id="mainArea" style="display:none">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">&#9776;</button>
+      <h1 id="panelTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-user" id="topbarUser"></span>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="welcome-banner">
+        <div>
+          <h2>Welcome back, <span id="welcomeName">Alumni</span>!</h2>
+          <p>DYEDC Anantnag Alumni Network — Empowering the next generation</p>
+        </div>
+        <span class="badge-light">&#127979; Alumni Member</span>
+      </div>
+      <div class="stats-row" id="dashStats">
+        <div class="stat-card"><div class="stat-label">Total Alumni</div><div class="stat-value" id="ds_total">—</div><div class="stat-sub">registered members</div></div>
+        <div class="stat-card green"><div class="stat-label">Mentors Available</div><div class="stat-value" id="ds_mentors">—</div><div class="stat-sub">open to mentorship</div></div>
+        <div class="stat-card accent"><div class="stat-label">Upcoming Events</div><div class="stat-value" id="ds_events">—</div><div class="stat-sub">district events</div></div>
+        <div class="stat-card purple"><div class="stat-label">Discussions</div><div class="stat-value" id="ds_disc">—</div><div class="stat-sub">active threads</div></div>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <div class="card-head"><h3>Recent Notices</h3><button class="btn btn-outline btn-sm" onclick="showPanel('dashboard',document.getElementById('nav-dashboard'))">Refresh</button></div>
+            <div id="dashNotices"><div class="empty-msg">Loading...</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><h3>Upcoming Events</h3></div>
+            <div id="dashEvents"><div class="empty-msg">Loading...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY PROFILE ── -->
+    <div class="panel" id="panel-profile">
+      <div class="card">
+        <h3>My Alumni Profile</h3>
+        <p style="font-size:.8rem;color:var(--text3);margin:-10px 0 18px">Your profile is visible to current students browsing the Alumni Directory for mentorship.</p>
+        <div class="frow2">
+          <div class="form-group"><label>Full Name</label><input id="apName" placeholder="Your full name" readonly style="background:var(--bg)"></div>
+          <div class="form-group"><label>Email Address</label><input id="apEmail" placeholder="your@email.com" readonly style="background:var(--bg)"></div>
+        </div>
+        <div class="frow2">
+          <div class="form-group"><label>Graduation Year</label><input type="number" id="apYear" placeholder="e.g. 2019" min="1990" max="2030"></div>
+          <div class="form-group"><label>Institution Studied At</label><select id="apInstitution"><option value="">Select your school/college</option></select></div>
+        </div>
+        <div class="frow2">
+          <div class="form-group"><label>Current Occupation</label><input id="apOccupation" placeholder="e.g. Software Engineer"></div>
+          <div class="form-group"><label>Company / Organisation</label><input id="apCompany" placeholder="e.g. Infosys"></div>
+        </div>
+        <div class="form-group"><label>Areas of Expertise</label><input id="apExpertise" placeholder="e.g. Engineering entrance prep, UPSC guidance, Business"></div>
+        <div class="form-group"><label>LinkedIn / Portfolio URL</label><input id="apLinkedin" placeholder="https://linkedin.com/in/..."></div>
+        <div class="form-group"><label>About Me (Bio)</label><textarea id="apBio" rows="3" placeholder="Brief introduction for students who want to connect..."></textarea></div>
+        <div class="checkrow"><input type="checkbox" id="apMentor"><label for="apMentor" style="margin:0;font-size:.85rem;cursor:pointer">Available for mentorship — students can send me requests</label></div>
+        <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+      </div>
+    </div>
+
+    <!-- ── ALUMNI DIRECTORY ── -->
+    <div class="panel" id="panel-directory">
+      <div class="card" style="padding:18px 20px;margin-bottom:20px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input class="search-bar" id="dirSearch" placeholder="Search by name, occupation, expertise..." oninput="renderDirectory()" style="margin:0;flex:1;min-width:200px">
+          <select id="dirFilter" onchange="renderDirectory()" style="padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:.85rem">
+            <option value="">All Members</option>
+            <option value="mentor">Open to Mentor</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid3" id="directoryGrid"><div class="empty-msg">Loading...</div></div>
+    </div>
+
+    <!-- ── MENTORSHIP REQUESTS ── -->
+    <div class="panel" id="panel-mentorship">
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <h3>Request a Mentor</h3>
+            <p style="font-size:.8rem;color:var(--text3);margin:-10px 0 18px">Find an alumnus and send them a mentorship request.</p>
+            <div class="form-group">
+              <label>Select Mentor</label>
+              <select id="mrMentor"><option value="">— Choose an available mentor —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Subject / Area of Help</label>
+              <input id="mrSubject" placeholder="e.g. UPSC preparation advice">
+            </div>
+            <div class="form-group">
+              <label>Your Message</label>
+              <textarea id="mrMessage" rows="4" placeholder="Briefly explain what guidance you are looking for..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="sendMentorRequest()">Send Request</button>
+          </div>
+        </div>
+        <div>
+          <div class="tbl-wrap">
+            <div class="tbl-head"><h3>My Mentorship Activity</h3></div>
+            <div class="tbl-scroll">
+              <table>
+                <thead><tr><th>Name</th><th>Subject</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody id="mentorRequestsBody"><tr><td colspan="4" class="empty-msg">No requests yet</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Requests received (for alumni who are mentors) -->
+          <div class="tbl-wrap">
+            <div class="tbl-head">
+              <h3>Requests Received</h3>
+              <span class="badge badge-gold" id="pendingMentorCount">0 pending</span>
+            </div>
+            <div class="tbl-scroll">
+              <table>
+                <thead><tr><th>From</th><th>Subject</th><th>Action</th></tr></thead>
+                <tbody id="mentorReceivedBody"><tr><td colspan="3" class="empty-msg">No requests received</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EVENTS ── -->
+    <div class="panel" id="panel-events">
+      <div class="grid3" id="eventsGrid"><div class="empty-msg">Loading events...</div></div>
+    </div>
+
+    <!-- ── DISCUSSIONS ── -->
+    <div class="panel" id="panel-discussions">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+        <input class="search-bar" id="discSearch" placeholder="Search discussions..." oninput="filterDiscussions()" style="margin:0;flex:1;max-width:320px">
+        <button class="btn btn-primary" onclick="openModal('newDiscModal')">+ New Discussion</button>
+      </div>
+      <div id="discList"><div class="empty-msg">Loading discussions...</div></div>
+    </div>
+
+    <!-- ── CAREER GUIDANCE ── -->
+    <div class="panel" id="panel-career">
+      <div class="grid3" id="careerGrid" style="margin-bottom:28px"><div class="empty-msg">Loading resources...</div></div>
+      <div class="tbl-wrap">
+        <div class="tbl-head"><h3>Upcoming Guidance Sessions</h3></div>
+        <div class="tbl-scroll">
+          <table>
+            <thead><tr><th>Title</th><th>Speaker</th><th>Date</th><th>Venue</th><th>Seats</th></tr></thead>
+            <tbody id="careerSessionsBody"><tr><td colspan="5" class="empty-msg">No sessions scheduled</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- New Discussion Modal -->
+<div class="modal-overlay" id="newDiscModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Start a Discussion</h3><button class="modal-close" onclick="closeModal('newDiscModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title *</label><input id="ndTitle" placeholder="Discussion topic..."></div>
+      <div class="form-group"><label>Content *</label><textarea id="ndContent" rows="5" placeholder="Share your thoughts, ask a question, or start a conversation..."></textarea></div>
+      <div class="form-group"><label>Category</label>
+        <select id="ndCategory">
+          <option value="general">General</option>
+          <option value="career">Career Guidance</option>
+          <option value="education">Education</option>
+          <option value="mentorship">Mentorship</option>
+          <option value="opportunities">Opportunities</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('newDiscModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitDiscussion()">Post Discussion</button>
+    </div>
+  </div>
+</div>
+
+<!-- Discussion Detail Modal -->
+<div class="modal-overlay" id="discDetailModal">
+  <div class="modal" style="width:620px">
+    <div class="modal-head"><h3 id="discDetailTitle">Discussion</h3><button class="modal-close" onclick="closeModal('discDetailModal')">&times;</button></div>
+    <div class="modal-body">
+      <div id="discDetailBody"></div>
+      <div class="reply-list" id="discReplies"></div>
+      <div style="margin-top:16px;display:flex;gap:10px">
+        <input id="replyInput" placeholder="Write a reply..." style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit">
+        <button class="btn btn-primary btn-sm" onclick="submitReply()">Reply</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API = '';
+var currentUser = null;
+var allAlumni = [];
+var allDiscussions = [];
+var currentDiscId = null;
+
+function api(url, opts) {
+  return fetch(API + url, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...opts }).then(function(r) { return r.json(); });
+}
+function post(url, data) { return api(url, { method: 'POST', body: JSON.stringify(data) }); }
+function put(url, data) { return api(url, { method: 'PUT', body: JSON.stringify(data) }); }
+
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + (type || '');
+  setTimeout(function() { t.className = 'toast'; }, 3000);
+}
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(d) { if(!d) return '-'; return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function doLogout() { post('/api/auth/logout', {}).then(function() { location.href = '/'; }); }
+
+var panelTitles = {
+  dashboard:'Dashboard', profile:'My Profile', directory:'Alumni Directory',
+  mentorship:'Mentorship Requests', events:'Events', discussions:'Discussions', career:'Career Guidance'
+};
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.sidebar-nav a').forEach(function(a) { a.classList.remove('active'); });
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('panelTitle').textContent = panelTitles[id] || id;
+  document.getElementById('sidebar').classList.remove('open');
+  var loaders = {
+    dashboard: loadDashboard,
+    profile: loadMyProfile,
+    directory: loadDirectory,
+    mentorship: loadMentorship,
+    events: loadEvents,
+    discussions: loadDiscussions,
+    career: loadCareer
+  };
+  if (loaders[id]) loaders[id]();
+}
+
+// ── DASHBOARD ──
+function loadDashboard() {
+  api('/api/alumni').then(function(list) {
+    allAlumni = list || [];
+    document.getElementById('ds_total').textContent = allAlumni.length;
+    document.getElementById('ds_mentors').textContent = allAlumni.filter(function(a){ return a.available_for_mentorship; }).length;
+  });
+  api('/api/events').then(function(ev) {
+    var upcoming = (ev||[]).filter(function(e){ return new Date(e.start_date) >= new Date(); });
+    document.getElementById('ds_events').textContent = upcoming.length;
+    document.getElementById('dashEvents').innerHTML = upcoming.slice(0,4).map(function(e){
+      return '<div style="padding:10px 0;border-bottom:1px solid var(--border)">' +
+        '<div style="font-size:.85rem;font-weight:600">'+esc(e.title)+'</div>' +
+        '<div style="font-size:.75rem;color:var(--text3);margin-top:2px">'+fmtDate(e.start_date)+' &bull; '+esc(e.venue||'TBD')+'</div>' +
+        '</div>';
+    }).join('') || '<div class="empty-msg">No upcoming events</div>';
+  });
+  api('/api/notices').then(function(notices) {
+    document.getElementById('dashNotices').innerHTML = (notices||[]).slice(0,4).map(function(n){
+      return '<div style="padding:10px 0;border-bottom:1px solid var(--border)">' +
+        '<div style="font-size:.85rem;font-weight:600">'+esc(n.title)+'</div>' +
+        '<div style="font-size:.75rem;color:var(--text3);margin-top:2px">'+fmtDate(n.created_at)+'</div>' +
+        '</div>';
+    }).join('') || '<div class="empty-msg">No notices</div>';
+  });
+  api('/api/discussions').then(function(disc) {
+    document.getElementById('ds_disc').textContent = (disc||[]).length;
+  });
+}
+
+// ── MY PROFILE ──
+function loadInstitutions() {
+  return api('/api/institutions').then(function(list) {
+    var sel = document.getElementById('apInstitution');
+    sel.innerHTML = '<option value="">Select your school/college</option>';
+    (list||[]).forEach(function(i) {
+      var opt = document.createElement('option');
+      opt.value = i.id; opt.textContent = i.name + ' (' + i.type.replace('_',' ') + ')';
+      sel.appendChild(opt);
+    });
+    return list;
+  });
+}
+function loadMyProfile() {
+  document.getElementById('apName').value = currentUser.full_name || '';
+  document.getElementById('apEmail').value = currentUser.email || '';
+  loadInstitutions().then(function() {
+    return api('/api/alumni');
+  }).then(function(list) {
+    var mine = (list||[]).find(function(a) { return a.user_id === currentUser.id; });
+    if (!mine) return;
+    document.getElementById('apYear').value = mine.graduation_year || '';
+    document.getElementById('apInstitution').value = mine.institution_id || '';
+    document.getElementById('apOccupation').value = mine.current_occupation || '';
+    document.getElementById('apCompany').value = mine.company || '';
+    document.getElementById('apExpertise').value = mine.expertise || '';
+    document.getElementById('apLinkedin').value = mine.linkedin || '';
+    document.getElementById('apBio').value = mine.bio || '';
+    document.getElementById('apMentor').checked = !!mine.available_for_mentorship;
+  });
+}
+function saveProfile() {
+  post('/api/alumni/profile', {
+    graduation_year: document.getElementById('apYear').value || null,
+    institution_id: document.getElementById('apInstitution').value || null,
+    current_occupation: document.getElementById('apOccupation').value || null,
+    company: document.getElementById('apCompany').value || null,
+    expertise: document.getElementById('apExpertise').value || null,
+    linkedin: document.getElementById('apLinkedin').value || null,
+    available_for_mentorship: document.getElementById('apMentor').checked
+  }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Profile saved successfully', 'success');
+  });
+}
+
+// ── ALUMNI DIRECTORY ──
+function loadDirectory() {
+  api('/api/alumni').then(function(list) {
+    allAlumni = list || [];
+    renderDirectory();
+  });
+}
+function renderDirectory() {
+  var q = (document.getElementById('dirSearch').value || '').toLowerCase();
+  var mentorOnly = document.getElementById('dirFilter').value === 'mentor';
+  var filtered = allAlumni.filter(function(a) {
+    if (mentorOnly && !a.available_for_mentorship) return false;
+    if (!q) return true;
+    return (a.full_name||'').toLowerCase().includes(q) ||
+           (a.current_occupation||'').toLowerCase().includes(q) ||
+           (a.expertise||'').toLowerCase().includes(q) ||
+           (a.company||'').toLowerCase().includes(q);
+  });
+  document.getElementById('directoryGrid').innerHTML = filtered.map(function(a) {
+    var initials = (a.full_name||'?').split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+    var mentor = a.available_for_mentorship ? '<span class="badge badge-green">Open to Mentor</span>' : '<span class="badge" style="background:var(--bg);color:var(--text3)">Not Available</span>';
+    return '<div class="acard">' +
+      '<div class="acard-avatar">'+esc(initials)+'</div>' +
+      '<div class="acard-name">'+esc(a.full_name)+'</div>' +
+      '<div class="acard-meta">'+esc(a.current_occupation||'')+(a.company?' at '+esc(a.company):'')+'</div>' +
+      '<div class="acard-meta">'+esc(a.institution_name||'')+(a.graduation_year?' · Class of '+a.graduation_year:'')+'</div>' +
+      (a.expertise?'<div class="acard-exp">'+esc(a.expertise)+'</div>':'') +
+      '<div class="acard-foot">'+mentor+(a.linkedin?'<a href="'+esc(a.linkedin)+'" target="_blank" rel="noopener" style="font-size:.78rem;color:var(--primary)">Connect &#8599;</a>':'')+'</div>' +
+      '</div>';
+  }).join('') || '<div class="empty-msg">No alumni found matching your search.</div>';
+}
+
+// ── MENTORSHIP ──
+function loadMentorship() {
+  api('/api/alumni').then(function(list) {
+    var mentors = (list||[]).filter(function(a){ return a.available_for_mentorship && a.user_id !== currentUser.id; });
+    var sel = document.getElementById('mrMentor');
+    sel.innerHTML = '<option value="">— Choose an available mentor —</option>' + mentors.map(function(m){
+      return '<option value="'+m.user_id+'">'+esc(m.full_name)+(m.expertise?' — '+m.expertise.split(',')[0]:'')+'</option>';
+    }).join('');
+    // Simulate received requests for mentors
+    var isMentor = (list||[]).find(function(a){ return a.user_id === currentUser.id && a.available_for_mentorship; });
+    if (isMentor) {
+      document.getElementById('pendingMentorCount').textContent = '0 pending';
+      document.getElementById('mentorReceivedBody').innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text4);padding:20px;font-size:.82rem">No requests received yet. Students will appear here when they send you a mentorship request.</td></tr>';
+    }
+  });
+  document.getElementById('mentorRequestsBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text4);padding:20px;font-size:.82rem">No mentorship requests sent yet.</td></tr>';
+}
+function sendMentorRequest() {
+  var mentorId = document.getElementById('mrMentor').value;
+  var subject = document.getElementById('mrSubject').value.trim();
+  var message = document.getElementById('mrMessage').value.trim();
+  if (!mentorId) { toast('Please select a mentor', 'error'); return; }
+  if (!subject) { toast('Please enter a subject', 'error'); return; }
+  if (!message) { toast('Please write a message', 'error'); return; }
+  // Post as a discussion tagged as mentorship request
+  post('/api/discussions', {
+    title: '[Mentorship Request] ' + subject,
+    content: message + '\n\n— Sent via Mentorship Request system',
+    category: 'mentorship'
+  }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Mentorship request sent!', 'success');
+    document.getElementById('mrSubject').value = '';
+    document.getElementById('mrMessage').value = '';
+    document.getElementById('mrMentor').value = '';
+    var badge = document.getElementById('mentorBadge');
+    badge.style.display = ''; badge.textContent = '1';
+  });
+}
+
+// ── EVENTS ──
+function loadEvents() {
+  api('/api/events').then(function(ev) {
+    var list = ev || [];
+    document.getElementById('eventsGrid').innerHTML = list.length ? list.map(function(e) {
+      var isPast = e.start_date && new Date(e.start_date) < new Date();
+      var isReg = e.user_registered;
+      return '<div class="acard">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">' +
+          '<span class="badge '+(isPast?'badge-orange':'badge-green')+'">'+(isPast?'Past':'Upcoming')+'</span>' +
+          (e.is_district_level?'<span class="badge badge-blue">District</span>':'') +
+        '</div>' +
+        '<div style="font-size:.92rem;font-weight:700;margin-bottom:4px">'+esc(e.title)+'</div>' +
+        '<div style="font-size:.78rem;color:var(--text3);margin-bottom:8px">'+fmtDate(e.start_date)+' &bull; '+esc(e.venue||'TBD')+'</div>' +
+        (e.description?'<div style="font-size:.8rem;color:var(--text2);margin-bottom:12px;line-height:1.5">'+esc(e.description).substring(0,100)+(e.description.length>100?'...':'')+'</div>':'') +
+        '<div style="display:flex;align-items:center;justify-content:space-between">' +
+          '<span style="font-size:.76rem;color:var(--text4)">'+e.registration_count+' registered</span>' +
+          (!isPast ? '<button class="btn btn-sm '+(isReg?'btn-outline':'btn-primary')+'" onclick="registerEvent('+e.id+','+isReg+')">'+(isReg?'Registered ✓':'Register')+'</button>' : '') +
+        '</div>' +
+        '</div>';
+    }).join('') : '<div class="empty-msg">No events available at this time.</div>';
+  });
+}
+function registerEvent(id, isReg) {
+  if (isReg) { toast('You are already registered for this event', 'error'); return; }
+  post('/api/events/'+id+'/register', {}).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Registered successfully!', 'success');
+    loadEvents();
+  });
+}
+
+// ── DISCUSSIONS ──
+function loadDiscussions() {
+  api('/api/discussions').then(function(list) {
+    allDiscussions = list || [];
+    renderDiscussions(allDiscussions);
+  });
+}
+function filterDiscussions() {
+  var q = (document.getElementById('discSearch').value || '').toLowerCase();
+  var filtered = allDiscussions.filter(function(d) {
+    return (d.title||'').toLowerCase().includes(q) || (d.author_name||'').toLowerCase().includes(q);
+  });
+  renderDiscussions(filtered);
+}
+function renderDiscussions(list) {
+  document.getElementById('discList').innerHTML = list.length ? list.map(function(d) {
+    var catColor = {career:'badge-blue',education:'badge-green',mentorship:'badge-purple',opportunities:'badge-gold'}[d.category]||'badge-orange';
+    return '<div class="disc-item" onclick="openDiscussion('+d.id+',\''+esc(d.title)+'\')">' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">' +
+        '<span class="badge '+catColor+'">'+(d.category||'general')+'</span>' +
+        '<span style="font-size:.72rem;color:var(--text4)">'+fmtDate(d.created_at)+'</span>' +
+      '</div>' +
+      '<div class="disc-title">'+esc(d.title)+'</div>' +
+      '<div class="disc-meta">By '+esc(d.author_name||'Member')+' &bull; '+(d.reply_count||0)+' replies &bull; '+(d.views||0)+' views</div>' +
+      '</div>';
+  }).join('') : '<div class="empty-msg">No discussions yet. Start one!</div>';
+}
+function openDiscussion(id, title) {
+  currentDiscId = id;
+  document.getElementById('discDetailTitle').textContent = title;
+  document.getElementById('discDetailBody').innerHTML = '<div style="color:var(--text4);font-size:.82rem">Loading...</div>';
+  document.getElementById('discReplies').innerHTML = '';
+  openModal('discDetailModal');
+  api('/api/discussions/'+id).then(function(d) {
+    document.getElementById('discDetailBody').innerHTML =
+      '<div style="font-size:.85rem;color:var(--text2);line-height:1.7;padding-bottom:14px;border-bottom:1px solid var(--border)">'+esc(d.content||'')+'</div>';
+    document.getElementById('discReplies').innerHTML = (d.replies||[]).length ?
+      (d.replies||[]).map(function(r){
+        return '<div class="reply-item"><div class="reply-author">'+esc(r.author_name||'Member')+'<span style="font-weight:400;color:var(--text4);margin-left:8px">'+fmtDate(r.created_at)+'</span></div><div class="reply-text">'+esc(r.content)+'</div></div>';
+      }).join('') : '<div style="color:var(--text4);font-size:.82rem;padding:12px 0">No replies yet. Be the first to reply!</div>';
+  });
+}
+function submitDiscussion() {
+  var title = document.getElementById('ndTitle').value.trim();
+  var content = document.getElementById('ndContent').value.trim();
+  var category = document.getElementById('ndCategory').value;
+  if (!title || !content) { toast('Title and content are required', 'error'); return; }
+  post('/api/discussions', { title:title, content:content, category:category }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Discussion posted!', 'success');
+    closeModal('newDiscModal');
+    document.getElementById('ndTitle').value = '';
+    document.getElementById('ndContent').value = '';
+    loadDiscussions();
+  });
+}
+function submitReply() {
+  var content = document.getElementById('replyInput').value.trim();
+  if (!content || !currentDiscId) return;
+  post('/api/discussions/'+currentDiscId+'/reply', { content:content }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    document.getElementById('replyInput').value = '';
+    openDiscussion(currentDiscId, document.getElementById('discDetailTitle').textContent);
+    loadDiscussions();
+  });
+}
+
+// ── CAREER ──
+function loadCareer() {
+  api('/api/career/resources').then(function(res) {
+    var catColors = {competitive_exams:'',career_options:'green',scholarship:'purple',government_schemes:'accent'};
+    document.getElementById('careerGrid').innerHTML = (res||[]).length ? (res||[]).map(function(r) {
+      return '<div class="career-card '+(catColors[r.category]||')+'">' +
+        '<h4>'+esc(r.title)+'</h4>' +
+        '<p>'+esc(r.description||'').substring(0,100)+'</p>' +
+        '<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between">' +
+          '<span class="badge badge-blue">'+esc(r.category.replace(/_/g,' '))+'</span>' +
+          (r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener" style="font-size:.78rem;color:var(--primary)">Open &#8599;</a>':'') +
+        '</div>' +
+        '</div>';
+    }).join('') : '<div class="empty-msg">No career resources added yet.</div>';
+  });
+  api('/api/career/sessions').then(function(sess) {
+    document.getElementById('careerSessionsBody').innerHTML = (sess||[]).length ? (sess||[]).map(function(s) {
+      var seats = s.max_seats ? s.registered_count+'/'+s.max_seats : s.registered_count||0;
+      return '<tr><td><strong>'+esc(s.title)+'</strong></td><td>'+esc(s.speaker||'-')+'</td><td>'+fmtDate(s.session_date)+'</td><td>'+esc(s.venue||'-')+'</td><td>'+seats+'</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="empty-msg">No sessions scheduled</td></tr>';
+  });
+}
+
+// ── GATE LOGIN ──
+function initDashboard(user) {
+  currentUser = user;
+  document.getElementById('authLoading').classList.add('hidden');
+  document.getElementById('mainArea').style.display = 'flex';
+  document.getElementById('topbarUser').textContent = user.full_name;
+  document.getElementById('welcomeName').textContent = user.full_name.split(' ')[0];
+  loadDashboard();
+}
+
+// ── AUTH CHECK — redirect to main portal login if not authenticated ──
+api('/api/auth/me').then(function(user) {
+  if (user && !user.error && user.role === 'alumni') {
+    initDashboard(user);
+  } else {
+    window.location.href = '/?login_required=alumni';
+  }
+}).catch(function() {
+  window.location.href = '/?login_required=alumni';
+});
+</script>
+</body>
+</html>

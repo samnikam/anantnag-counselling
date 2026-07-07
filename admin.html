@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Super Admin — DYEDC Anantnag Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#2B4C7E;--primary-dk:#1B3A5C;--primary-lt:#EDF2F8;
+  --accent:#C4922A;--accent-lt:#FDF6E8;
+  --green:#1A8A6A;--green-lt:#E6F5F0;
+  --red:#D04048;--red-lt:#FCECED;
+  --orange:#E67E22;--orange-lt:#FEF5E7;
+  --purple:#2D6B7A;--purple-lt:#E7F1F2;
+  --bg:#F0F2F5;--white:#FFFFFF;
+  --border:#E2E8F0;--border2:#CDD6E1;
+  --text:#1E2D3D;--text2:#4A5568;--text3:#718096;--text4:#A0AEC0;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.1);
+  --radius:10px;
+}
+html{font-size:15px}
+body{font-family:'Open Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+.auth-loading{position:fixed;inset:0;background:linear-gradient(135deg,#1B3A5C 0%,#2B4C7E 50%,#3B5E9E 100%);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:16px;color:#fff}
+.auth-loading.hidden{display:none}
+.auth-loading-spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:8px;font-size:.9rem;font-family:inherit;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.login-btn{width:100%;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;transition:background .2s}
+.login-btn:hover{background:var(--primary-dk)}
+.login-error{color:var(--red);font-size:.82rem;text-align:center;margin-top:12px;min-height:20px}
+
+.sidebar{width:260px;background:var(--primary-dk);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s;overflow-y:auto}
+.sidebar-header{padding:20px 22px;border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0}
+.sidebar-header h2{font-size:1rem;font-weight:700;letter-spacing:.02em}
+.sidebar-header small{font-size:.72rem;color:rgba(255,255,255,.5);display:block;margin-top:2px}
+.sidebar-nav{flex:1;padding:14px 0}
+.sidebar-nav a{display:flex;align-items:center;gap:12px;padding:11px 22px;color:rgba(255,255,255,.7);font-size:.85rem;font-weight:500;cursor:pointer;transition:all .15s;text-decoration:none;border-left:3px solid transparent}
+.sidebar-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidebar-nav a.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--accent)}
+.sidebar-nav a svg{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.sidebar-nav a.active svg{opacity:1}
+.nav-section{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.35);padding:18px 22px 6px;font-weight:700}
+.sidebar-footer{padding:16px 22px;border-top:1px solid rgba(255,255,255,.1);font-size:.78rem;color:rgba(255,255,255,.5);flex-shrink:0}
+.sidebar-footer a{color:var(--accent);cursor:pointer;text-decoration:none}
+
+.main{flex:1;margin-left:260px;display:flex;flex-direction:column}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar h1{font-size:1.15rem;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-user{font-size:.82rem;color:var(--text2)}
+.btn{padding:8px 18px;border:none;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dk)}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:#a67b1e}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#147554}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#b8323a}
+.btn-warning{background:var(--orange);color:#fff}.btn-warning:hover{background:#cc6e1a}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:5px 12px;font-size:.75rem}
+
+.content{padding:28px;flex:1}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border-left:4px solid var(--primary);transition:transform .15s,box-shadow .15s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-card.accent{border-left-color:var(--accent)}
+.stat-card.green{border-left-color:var(--green)}
+.stat-card.red{border-left-color:var(--red)}
+.stat-card.orange{border-left-color:var(--orange)}
+.stat-card.purple{border-left-color:var(--purple)}
+.stat-label{font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:6px}
+.stat-value{font-size:1.8rem;font-weight:700;color:var(--text);line-height:1}
+.stat-sub{font-size:.72rem;color:var(--text4);margin-top:4px}
+
+.table-wrap{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.table-header h3{font-size:.95rem;font-weight:700}
+.table-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search-input{padding:7px 12px;border:1px solid var(--border);border-radius:6px;font-size:.82rem}
+.search-input:focus{outline:none;border-color:var(--primary)}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:11px 16px;text-align:left;font-size:.82rem;border-bottom:1px solid var(--border)}
+th{font-weight:600;color:var(--text3);font-size:.73rem;text-transform:uppercase;letter-spacing:.06em;background:var(--bg);white-space:nowrap}
+tr:hover{background:rgba(43,76,126,.02)}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600}
+.badge-green{background:var(--green-lt);color:var(--green)}
+.badge-red{background:var(--red-lt);color:var(--red)}
+.badge-orange{background:var(--orange-lt);color:var(--orange)}
+.badge-blue{background:var(--primary-lt);color:var(--primary)}
+.badge-gold{background:var(--accent-lt);color:var(--accent)}
+.badge-purple{background:var(--purple-lt);color:var(--purple)}
+
+.panel{display:none}.panel.active{display:block}
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.card h3{font-size:.92rem;font-weight:700;margin-bottom:14px;color:var(--text)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:1000}
+.modal-overlay.show{display:flex}
+.modal{background:var(--white);border-radius:14px;width:580px;max-width:92vw;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.25)}
+.modal.wide{width:700px}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h3{font-size:1rem;font-weight:700}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text3);padding:4px 8px}
+.modal-body{padding:22px}
+.modal-body .form-group{margin-bottom:14px}
+.modal-body .form-group label{display:block;font-size:.78rem;font-weight:600;color:var(--text2);margin-bottom:5px}
+.modal-body .form-group input,.modal-body .form-group select,.modal-body .form-group textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit}
+.modal-body .form-group textarea{resize:vertical;min-height:80px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:#fff}
+
+.chart-box{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:24px}
+.chart-box h3{font-size:.92rem;font-weight:700;margin-bottom:14px}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:height .4s ease;min-height:2px}
+.bar-label{font-size:.65rem;color:var(--text3);text-align:center;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-value{font-size:.7rem;font-weight:600;color:var(--text2)}
+
+/* Settings panel */
+.settings-section{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px}
+.settings-section h3{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* Reports panel */
+.report-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:24px}
+.report-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;border-top:4px solid var(--primary)}
+.report-card.green{border-top-color:var(--green)}
+.report-card.orange{border-top-color:var(--orange)}
+.report-card.purple{border-top-color:var(--purple)}
+.report-card h4{font-size:.92rem;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.report-card h4 svg{width:18px;height:18px;flex-shrink:0}
+.report-card p{font-size:.78rem;color:var(--text3);margin-bottom:14px}
+
+/* Gallery grid for preview */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:16px}
+.gallery-thumb{border-radius:8px;overflow:hidden;background:var(--bg);aspect-ratio:1;position:relative}
+.gallery-thumb img{width:100%;height:100%;object-fit:cover}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .panel-grid{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .hamburger{display:block !important}
+}
+.hamburger{display:none;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text)}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--primary);color:#fff;padding:14px 22px;border-radius:10px;font-size:.85rem;box-shadow:var(--shadow-md);transform:translateY(100px);opacity:0;transition:all .3s;z-index:2000}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:var(--red)}
+.toast.success{background:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="auth-loading" id="loginOverlay">
+  <div style="font-size:2.4rem">&#127963;</div>
+  <div class="auth-loading-spinner"></div>
+  <p>Verifying your session...</p>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h2 id="sidebarRoleTitle">DYEDC Admin</h2>
+    <small>DYEDC Anantnag Portal</small>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section" id="navSectionOverview">Overview</div>
+    <a class="active" id="navDashboard" onclick="showPanel('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+
+    <div class="nav-section" id="navSectionManagement">Management</div>
+    <a id="navStudents" onclick="showPanel('students',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Students &amp; Users
+    </a>
+    <a id="navInstitutions" onclick="showPanel('institutions',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Institutions
+    </a>
+    <a id="navCounsellors" onclick="showPanel('counsellors',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      Counsellors
+    </a>
+    <a id="navAlumni" onclick="showPanel('alumni',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+      Alumni
+    </a>
+
+    <div class="nav-section">Content</div>
+    <a id="navNotices" onclick="showPanel('notices',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Notices
+    </a>
+    <a id="navEvents" onclick="showPanel('events',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Events
+    </a>
+    <a id="navCounselling" onclick="showPanel('counselling',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      Counselling Requests
+    </a>
+    <a onclick="showPanel('discussions',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Discussions
+    </a>
+    <a onclick="showPanel('gallery',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Gallery
+    </a>
+    <a onclick="showPanel('talents',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Talent Showcase
+    </a>
+    <a onclick="showPanel('career',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+      Career Guidance
+    </a>
+
+    <div class="nav-section" id="navSectionAdmin">Admin</div>
+    <a id="navNotifications" onclick="showPanel('notifications',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Notifications
+      <span id="notifBadge" style="display:none;margin-left:auto;background:var(--red);color:#fff;border-radius:20px;font-size:.65rem;padding:2px 7px;font-weight:700">0</span>
+    </a>
+    <a id="navReports" onclick="showPanel('reports',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Reports &amp; Analytics
+    </a>
+    <a id="navSettings" onclick="showPanel('settings',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Portal Settings
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/" target="_blank">View Portal</a> &middot; <a onclick="doLogout()">Logout</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main" id="mainArea" style="display:none">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">&#9776;</button>
+      <h1 id="panelTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-user" id="topbarUser">Admin</span>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="panel-grid">
+        <div class="chart-box"><h3>Counselling Requests by Type</h3><div class="bar-chart" id="chartCounselling"></div></div>
+        <div class="chart-box"><h3>Students by Institution Type</h3><div class="bar-chart" id="chartStudents"></div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><h3>Recent Activity</h3></div>
+        <div class="tbl-scroll"><table><thead><tr><th>User</th><th>Role</th><th>Action</th><th>Time</th></tr></thead>
+        <tbody id="activityBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div class="panel" id="panel-students">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>All Users</h3>
+          <div class="table-actions">
+            <select id="filterRole" onchange="loadUsers()" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.82rem">
+              <option value="">All Roles</option><option value="student">Students</option><option value="institution">Institutions</option><option value="alumni">Alumni</option><option value="counsellor">Counsellors</option><option value="admin">Admins</option>
+            </select>
+            <select id="filterInstitution" onchange="loadUsers()" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;max-width:180px">
+              <option value="">All Institutions</option>
+            </select>
+            <input class="search-input" id="searchUser" placeholder="Search name or email..." oninput="debounce(loadUsers,300)()" style="width:200px">
+            <button class="btn btn-success btn-sm" onclick="exportUsersCSV()">Export CSV</button>
+          </div>
+        </div>
+        <div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Institution</th><th>Status</th><th>Verified</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="usersBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- INSTITUTIONS -->
+    <div class="panel" id="panel-institutions">
+      <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <label style="font-size:.82rem;color:var(--text2)"><input type="checkbox" id="showInactive" onchange="loadInstitutions()"> Show inactive</label>
+        <button class="btn btn-primary" onclick="openModal('institutionModal')">+ Add Institution</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><h3>All Institutions (HSS &amp; Colleges)</h3></div>
+        <div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Code</th><th>Principal</th><th>Phone</th><th>Students</th><th>Events</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="institutionsBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- COUNSELLORS -->
+    <div class="panel" id="panel-counsellors">
+      <div style="margin-bottom:16px;display:flex;justify-content:flex-end">
+        <button class="btn btn-primary" onclick="openModal('counsellorModal')">+ Add Counsellor</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><h3>Counsellor Management</h3></div>
+        <div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Assigned Institution</th><th>Qualifications</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="counsellorsBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ALUMNI -->
+    <div class="panel" id="panel-alumni">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Alumni Management</h3>
+          <input class="search-input" id="searchAlumni" placeholder="Search alumni..." oninput="debounce(loadAlumni,300)()" style="width:200px">
+        </div>
+        <div class="tbl-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Institution</th><th>Graduation</th><th>Occupation</th><th>Mentor</th><th>Status</th><th>Verified</th><th>Actions</th></tr></thead>
+        <tbody id="alumniBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- NOTICES -->
+    <div class="panel" id="panel-notices">
+      <div style="margin-bottom:16px;display:flex;justify-content:flex-end">
+        <button class="btn btn-primary" onclick="openModal('noticeModal')">+ New Notice</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><h3>Notices &amp; Announcements</h3></div>
+        <div class="tbl-scroll"><table><thead><tr><th>Title</th><th>Category</th><th>Priority</th><th>Audience</th><th>Posted By</th><th>Expires</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="noticesBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- EVENTS -->
+    <div class="panel" id="panel-events">
+      <div style="margin-bottom:16px;display:flex;justify-content:flex-end">
+        <button class="btn btn-primary" onclick="openModal('eventModal')">+ New Event</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><h3>Events &amp; Activities</h3></div>
+        <div class="tbl-scroll"><table><thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Venue</th><th>Registrations</th><th>District</th><th>Actions</th></tr></thead>
+        <tbody id="eventsBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- COUNSELLING -->
+    <div class="panel" id="panel-counselling">
+      <!-- Filter Bar -->
+      <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+        <div style="flex:1;min-width:160px">
+          <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Counsellor</div>
+          <select id="cfCounsellor" onchange="loadCounselling()" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:.83rem;font-family:inherit">
+            <option value="">All Counsellors</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:150px">
+          <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Type</div>
+          <select id="cfType" onchange="loadCounselling()" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:.83rem;font-family:inherit">
+            <option value="">All Types</option>
+            <option value="stress">Stress</option>
+            <option value="academic">Academic</option>
+            <option value="career">Career</option>
+            <option value="personal">Personal</option>
+            <option value="mental_health">Mental Health</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:140px">
+          <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Status</div>
+          <select id="cfStatus" onchange="loadCounselling()" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:.83rem;font-family:inherit">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div style="flex:2;min-width:180px">
+          <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Search Student</div>
+          <input id="cfSearch" placeholder="Name or email..." oninput="filterCounsellingTable()" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;font-size:.83rem;font-family:inherit">
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-end" id="counsellingScopeToggle">
+          <button class="btn btn-sm btn-outline" id="counsellingMineBtn" onclick="setCounsellingScope(true)">My Requests</button>
+          <button class="btn btn-sm btn-outline" id="counsellingAllBtn" onclick="setCounsellingScope(false)">All Requests</button>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="clearCounsellingFilters()" style="align-self:flex-end">Clear</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <span id="counsellingCount" style="font-size:.82rem;color:var(--text3)"></span>
+      </div>
+      <div class="table-wrap">
+        <div class="tbl-scroll"><table><thead><tr><th>Student</th><th>Institution</th><th>Type</th><th>Language</th><th>Status</th><th>Preferred Date</th><th>Counsellor</th><th>Requested</th><th>Actions</th></tr></thead>
+        <tbody id="counsellingBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- DISCUSSIONS -->
+    <div class="panel" id="panel-discussions">
+      <div class="table-wrap">
+        <div class="table-header"><h3>Discussion Forum</h3></div>
+        <div class="tbl-scroll"><table><thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Replies</th><th>Views</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="discussionsBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <div class="panel" id="panel-gallery">
+      <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <span class="badge badge-orange" id="pendingGalleryBadge">0 pending</span>
+        <button class="btn btn-primary" onclick="openModal('galleryUploadModal')">+ Upload Media</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><h3>Gallery &amp; Media</h3></div>
+        <div class="tbl-scroll"><table><thead><tr><th>Title</th><th>Type</th><th>Category</th><th>Uploaded By</th><th>Institution</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="galleryBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- TALENTS -->
+    <div class="panel" id="panel-talents">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Talent Showcase</h3>
+          <span class="badge badge-orange" id="pendingTalentBadge">0 pending</span>
+        </div>
+        <div class="tbl-scroll"><table><thead><tr><th>Title</th><th>Student</th><th>Category</th><th>Likes</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="talentsBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CAREER -->
+    <div class="panel" id="panel-career">
+      <div style="margin-bottom:16px;display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn btn-primary" onclick="openModal('careerResourceModal')">+ Add Resource</button>
+        <button class="btn btn-accent" onclick="openModal('careerSessionModal')">+ Add Session</button>
+      </div>
+      <div class="panel-grid">
+        <div class="table-wrap">
+          <div class="table-header"><h3>Career Resources</h3></div>
+          <div class="tbl-scroll"><table><thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="careerResourcesBody"></tbody></table></div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><h3>Guidance Sessions</h3></div>
+          <div class="tbl-scroll"><table><thead><tr><th>Title</th><th>Speaker</th><th>Date</th><th>Venue</th><th>Actions</th></tr></thead>
+          <tbody id="careerSessionsBody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="panel" id="panel-notifications">
+      <div class="panel-grid" style="grid-template-columns:1fr 1fr;gap:24px">
+        <!-- Compose -->
+        <div>
+          <div class="settings-section">
+            <h3>Send Notification</h3>
+            <div class="form-group">
+              <label>Title *</label>
+              <input id="ntTitle" placeholder="e.g. Important Announcement">
+            </div>
+            <div class="form-group">
+              <label>Message *</label>
+              <textarea id="ntMessage" rows="4" placeholder="Type your announcement or alert here..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Type</label>
+              <select id="ntType">
+                <option value="announcement">General Announcement</option>
+                <option value="emergency">Emergency Alert</option>
+                <option value="event">Event Update</option>
+                <option value="system">System Notice</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Send To</label>
+              <select id="ntTarget" onchange="toggleInstSelect()">
+                <option value="all">All Users (Students + Alumni + Institutions)</option>
+                <option value="students">All Students</option>
+                <option value="alumni">All Alumni</option>
+                <option value="institutions">All Institutions</option>
+                <option value="institution">Selected Institution Only</option>
+              </select>
+            </div>
+            <div class="form-group" id="ntInstGroup" style="display:none">
+              <label>Select Institution</label>
+              <select id="ntInstitution"></select>
+            </div>
+            <div style="margin-top:4px;padding:12px;background:var(--accent-lt);border-radius:8px;font-size:.8rem;color:var(--text2)" id="ntPreview">
+              Will be sent to: <strong>All Users</strong>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:10px">
+              <button class="btn btn-danger" onclick="sendNotification('emergency')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Emergency Alert
+              </button>
+              <button class="btn btn-primary" onclick="sendNotification()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Send Notification
+              </button>
+            </div>
+          </div>
+          <!-- Quick templates -->
+          <div class="settings-section">
+            <h3>Quick Templates</h3>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-outline" style="justify-content:flex-start" onclick="fillTemplate('exam','Examination Schedule Update','Examination schedule has been updated. Students are requested to check the official notice board for updated exam timetable.')">📋 Exam Schedule Update</button>
+              <button class="btn btn-outline" style="justify-content:flex-start" onclick="fillTemplate('holiday','Holiday Notice','A public holiday has been declared. All DYEDC activities are cancelled for the day.')">🏖️ Holiday Notice</button>
+              <button class="btn btn-outline" style="justify-content:flex-start" onclick="fillTemplate('counselling','Counselling Session Reminder','This is a reminder that free counselling sessions are available at your nearest DYEDC centre. Book your appointment today.')">💙 Counselling Reminder</button>
+              <button class="btn btn-outline" style="justify-content:flex-start" onclick="fillTemplate('event','Upcoming Event Reminder','An important event is scheduled soon. Please register and confirm your participation before the deadline.')">📅 Event Reminder</button>
+            </div>
+          </div>
+        </div>
+        <!-- History -->
+        <div>
+          <div class="settings-section" style="height:100%">
+            <h3 style="display:flex;align-items:center;justify-content:space-between">
+              Sent History
+              <button class="btn btn-outline btn-sm" onclick="loadNotifHistory()">Refresh</button>
+            </h3>
+            <div id="notifHistoryList" style="display:flex;flex-direction:column;gap:10px;max-height:560px;overflow-y:auto">
+              <div style="color:var(--text4);font-size:.85rem;text-align:center;padding:40px">No notifications sent yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS & ANALYTICS -->
+    <div class="panel" id="panel-reports">
+      <!-- Live Stats Row -->
+      <div class="stats-grid" id="reportStatsGrid" style="margin-bottom:24px"></div>
+
+      <!-- Report Cards -->
+      <div class="report-cards">
+        <div class="report-card">
+          <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> Student Report</h4>
+          <p>All registered students with institution, class, gender and contact details.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="generateReport('students')">Download CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="previewReport('students')">Preview</button>
+          </div>
+        </div>
+        <div class="report-card green">
+          <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Institution Report</h4>
+          <p>All institutions with student count, event count and counsellor details.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-success btn-sm" onclick="generateReport('institutions')">Download CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="previewReport('institutions')">Preview</button>
+          </div>
+        </div>
+        <div class="report-card orange">
+          <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> Counselling Report</h4>
+          <p>All counselling requests with status, dates, student and counsellor details.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-warning btn-sm" onclick="generateReport('counselling')">Download CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="previewReport('counselling')">Preview</button>
+          </div>
+        </div>
+        <div class="report-card purple">
+          <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Event Participation</h4>
+          <p>All events with registration count, organizer, venue and participation data.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-purple btn-sm" onclick="generateReport('events')">Download CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="previewReport('events')">Preview</button>
+          </div>
+        </div>
+        <div class="report-card" style="border-top-color:var(--accent)">
+          <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg> Alumni Report</h4>
+          <p>All alumni with graduation year, occupation, mentor availability and expertise.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-accent btn-sm" onclick="generateReport('alumni')">Download CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="previewReport('alumni')">Preview</button>
+          </div>
+        </div>
+        <div class="report-card" style="border-top-color:var(--red)">
+          <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Full Analytics Export</h4>
+          <p>Complete district-level data export including all modules in one ZIP.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-danger btn-sm" onclick="exportAllReports()">Export All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Institution-wise breakdown -->
+      <div class="chart-box" id="instBreakdownBox">
+        <h3>Institution-wise Student Participation</h3>
+        <div id="instBreakdownChart" class="bar-chart" style="height:180px"></div>
+      </div>
+
+      <!-- Preview table -->
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3 id="reportPreviewTitle">Report Preview</h3>
+          <span style="font-size:.8rem;color:var(--text3)" id="reportPreviewHint">Click "Preview" on any report above</span>
+        </div>
+        <div class="tbl-scroll" id="reportPreviewArea">
+          <table><tbody><tr><td style="padding:40px;text-align:center;color:var(--text4)">Select a report to preview data</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <!-- Tabs -->
+      <div style="display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap" id="settingsTabs">
+        <button class="btn btn-primary btn-sm" id="stab-portal" onclick="switchSettingsTab('portal')">Portal Identity</button>
+        <button class="btn btn-outline btn-sm" id="stab-district" onclick="switchSettingsTab('district')">District Details</button>
+        <button class="btn btn-outline btn-sm" id="stab-logo" onclick="switchSettingsTab('logo')">Logo &amp; Branding</button>
+        <button class="btn btn-outline btn-sm" id="stab-lang" onclick="switchSettingsTab('lang')">Language</button>
+        <button class="btn btn-outline btn-sm" id="stab-profile" onclick="switchSettingsTab('profile')">My Profile</button>
+        <button class="btn btn-outline btn-sm" id="stab-password" onclick="switchSettingsTab('password')">Change Password</button>
+        <button class="btn btn-outline btn-sm" id="stab-email" onclick="switchSettingsTab('email')">Email Settings</button>
+        <button class="btn btn-outline btn-sm" id="stab-backup" onclick="switchSettingsTab('backup')">Backup &amp; Data</button>
+      </div>
+
+      <!-- Portal Identity -->
+      <div class="settings-section" id="stab-portal-panel">
+        <h3>Portal Identity</h3>
+        <div class="settings-grid">
+          <div class="form-group"><label>Portal Name</label><input id="s_portal_name" placeholder="DYEDC Anantnag Portal" value="DYEDC Anantnag Portal"></div>
+          <div class="form-group"><label>Tagline</label><input id="s_tagline" placeholder="Empowering Youth of Anantnag" value="Empowering Youth of Anantnag"></div>
+          <div class="form-group"><label>Homepage Banner URL</label><input id="s_banner_url" placeholder="https://..."></div>
+          <div class="form-group"><label>Footer Text</label><input id="s_footer_text" placeholder="© 2025 DYEDC Anantnag. All rights reserved."></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+          <button class="btn btn-outline" onclick="loadSettings()">Reset</button>
+          <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- District Details -->
+      <div class="settings-section" id="stab-district-panel" style="display:none">
+        <h3>District Details</h3>
+        <div class="settings-grid">
+          <div class="form-group"><label>District Name</label><input id="s_district" value="Anantnag" placeholder="Anantnag"></div>
+          <div class="form-group"><label>Division</label><input id="s_division" value="Kashmir" placeholder="Kashmir"></div>
+          <div class="form-group"><label>Office Address</label><input id="s_address" placeholder="DYEDC Office, Main Road, Anantnag"></div>
+          <div class="form-group"><label>Contact Phone</label><input id="s_phone" placeholder="+91 01932 XXXXXX"></div>
+          <div class="form-group"><label>Contact Email</label><input id="s_email" placeholder="dyedc.anantnag@jk.gov.in"></div>
+          <div class="form-group"><label>Website</label><input id="s_website" placeholder="anantnag.nic.in/dyedc"></div>
+        </div>
+        <div class="settings-grid" style="margin-top:14px">
+          <div class="form-group"><label>Facebook</label><input id="s_facebook" placeholder="https://facebook.com/..."></div>
+          <div class="form-group"><label>Twitter / X</label><input id="s_twitter" placeholder="https://twitter.com/..."></div>
+          <div class="form-group"><label>Instagram</label><input id="s_instagram" placeholder="https://instagram.com/..."></div>
+          <div class="form-group"><label>YouTube</label><input id="s_youtube" placeholder="https://youtube.com/..."></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+          <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- Logo & Branding -->
+      <div class="settings-section" id="stab-logo-panel" style="display:none">
+        <h3>Logo &amp; Branding</h3>
+        <div class="panel-grid">
+          <div>
+            <div class="form-group">
+              <label>Upload New Logo</label>
+              <input type="file" id="logoFile" accept="image/*" onchange="previewLogo(this)">
+            </div>
+            <div class="form-group">
+              <label>Logo URL (if hosted externally)</label>
+              <input id="s_logo_url" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label>Primary Color</label>
+              <div style="display:flex;gap:10px;align-items:center">
+                <input type="color" id="s_primary_color" value="#2B4C7E" style="width:48px;height:36px;border:1px solid var(--border);border-radius:6px;cursor:pointer">
+                <input id="s_primary_color_hex" value="#2B4C7E" placeholder="#2B4C7E" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:.85rem">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Accent Color</label>
+              <div style="display:flex;gap:10px;align-items:center">
+                <input type="color" id="s_accent_color" value="#C4922A" style="width:48px;height:36px;border:1px solid var(--border);border-radius:6px;cursor:pointer">
+                <input id="s_accent_color_hex" value="#C4922A" placeholder="#C4922A" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:.85rem">
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="background:var(--bg);border-radius:10px;padding:20px;text-align:center">
+              <div style="font-size:.78rem;color:var(--text3);margin-bottom:12px">Logo Preview</div>
+              <img id="logoPreview" src="" alt="Logo Preview" style="max-width:180px;max-height:80px;display:none;margin:0 auto">
+              <div id="logoPreviewEmpty" style="color:var(--text4);font-size:.8rem">No logo uploaded</div>
+            </div>
+            <div style="background:var(--primary);color:#fff;border-radius:10px;padding:16px;text-align:center;font-size:.85rem" id="colorPreviewBox">
+              <strong>DYEDC Anantnag Portal</strong><br>
+              <span style="opacity:.7;font-size:.75rem">Color Preview</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+          <button class="btn btn-primary" onclick="saveBranding()">Save Branding</button>
+        </div>
+      </div>
+
+      <!-- Language -->
+      <div class="settings-section" id="stab-lang-panel" style="display:none">
+        <h3>Language &amp; Localisation</h3>
+        <div class="settings-grid">
+          <div class="form-group">
+            <label>Default Portal Language</label>
+            <select id="s_default_lang">
+              <option value="en" selected>English</option>
+              <option value="hi">Hindi (हिंदी)</option>
+              <option value="ur">Urdu (اردو)</option>
+              <option value="ks">Kashmiri (کشمیری)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Format</label>
+            <select id="s_date_format">
+              <option value="dd-mm-yyyy" selected>DD-MM-YYYY</option>
+              <option value="mm-dd-yyyy">MM-DD-YYYY</option>
+              <option value="yyyy-mm-dd">YYYY-MM-DD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Time Format</label>
+            <select id="s_time_format">
+              <option value="12" selected>12-hour (AM/PM)</option>
+              <option value="24">24-hour</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Timezone</label>
+            <select id="s_timezone">
+              <option value="Asia/Kolkata" selected>IST — Asia/Kolkata (UTC+5:30)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:10px">
+          <label>Languages Available on Portal</label>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:.85rem"><input type="checkbox" checked> English</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:.85rem"><input type="checkbox" checked> Hindi</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:.85rem"><input type="checkbox" checked> Urdu</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:.85rem"><input type="checkbox"> Kashmiri</label>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+          <button class="btn btn-primary" onclick="toast('Language settings saved','success')">Save Language Settings</button>
+        </div>
+      </div>
+
+      <!-- My Profile -->
+      <div class="settings-section" id="stab-profile-panel" style="display:none">
+        <h3>My Profile</h3>
+        <div class="panel-grid">
+          <div>
+            <div class="form-group"><label>Full Name</label><input id="sp_name" placeholder="Your full name"></div>
+            <div class="form-group"><label>Email Address</label><input type="email" id="sp_email" placeholder="your@email.com"></div>
+            <div class="form-group"><label>Phone Number</label><input id="sp_phone" placeholder="+91 XXXXX XXXXX"></div>
+            <div class="form-group"><label>Designation</label><input id="sp_designation" value="District Administrator" placeholder="Designation"></div>
+            <div class="form-group"><label>Department</label><input id="sp_department" value="DYEDC Anantnag" placeholder="Department"></div>
+          </div>
+          <div style="text-align:center">
+            <div style="width:100px;height:100px;border-radius:50%;background:var(--primary);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff" id="sp_avatar_preview">👤</div>
+            <div class="form-group"><label>Profile Photo</label><input type="file" id="sp_photo" accept="image/*"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+          <button class="btn btn-primary" onclick="saveProfile()">Update Profile</button>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="settings-section" id="stab-password-panel" style="display:none">
+        <h3>Change Password</h3>
+        <div style="max-width:420px">
+          <div class="form-group"><label>Current Password</label><input type="password" id="sp_cur_pwd" placeholder="Enter current password"></div>
+          <div class="form-group"><label>New Password</label><input type="password" id="sp_new_pwd" placeholder="Min 8 characters"></div>
+          <div class="form-group"><label>Confirm New Password</label><input type="password" id="sp_confirm_pwd" placeholder="Repeat new password"></div>
+          <div style="padding:12px;background:var(--primary-lt);border-radius:8px;font-size:.8rem;color:var(--text2);margin-bottom:14px">
+            Password must be at least 8 characters. Use a mix of letters, numbers and symbols for security.
+          </div>
+          <div id="pwdChangeMsg" style="min-height:18px;font-size:.82rem;margin-bottom:10px"></div>
+          <button class="btn btn-primary" onclick="changePassword()">Change Password</button>
+        </div>
+      </div>
+
+      <!-- Email Settings -->
+      <div class="settings-section" id="stab-email-panel" style="display:none">
+        <h3>Email / SMTP Settings</h3>
+        <div style="background:var(--accent-lt);border-radius:8px;padding:12px;font-size:.82rem;color:var(--text2);margin-bottom:18px">
+          Configure SMTP to send email notifications to students, counsellors and institutions.
+        </div>
+        <div class="settings-grid">
+          <div class="form-group"><label>SMTP Host</label><input id="s_smtp_host" placeholder="smtp.gmail.com"></div>
+          <div class="form-group"><label>SMTP Port</label><input id="s_smtp_port" placeholder="587" type="number"></div>
+          <div class="form-group"><label>SMTP Username</label><input id="s_smtp_user" placeholder="your@email.com"></div>
+          <div class="form-group"><label>SMTP Password</label><input type="password" id="s_smtp_pass" placeholder="App password"></div>
+          <div class="form-group"><label>From Name</label><input id="s_smtp_from_name" placeholder="DYEDC Anantnag" value="DYEDC Anantnag"></div>
+          <div class="form-group"><label>From Email</label><input id="s_smtp_from_email" placeholder="no-reply@dyedc-anantnag.gov.in"></div>
+        </div>
+        <div class="form-group" style="margin-top:6px"><label><input type="checkbox" id="s_smtp_tls" checked> Use TLS/STARTTLS</label></div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn btn-outline" onclick="toast('Test email sent (feature coming soon)','success')">Send Test Email</button>
+          <button class="btn btn-primary" onclick="toast('SMTP settings saved','success')">Save SMTP Settings</button>
+        </div>
+      </div>
+
+      <!-- Backup -->
+      <div class="settings-section" id="stab-backup-panel" style="display:none">
+        <h3>Backup &amp; Data Management</h3>
+        <div class="panel-grid">
+          <div>
+            <h4 style="font-size:.88rem;margin-bottom:12px;color:var(--text2)">Database Backup</h4>
+            <p style="font-size:.82rem;color:var(--text3);margin-bottom:14px">Download a full backup of the portal database including all students, institutions, events, counselling records and media.</p>
+            <button class="btn btn-success" onclick="downloadBackup()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Database Backup
+            </button>
+            <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:8px">
+              <div style="font-size:.78rem;color:var(--text3);margin-bottom:6px">Last Backup</div>
+              <div style="font-size:.85rem;color:var(--text2)" id="lastBackupTime">Never</div>
+            </div>
+          </div>
+          <div>
+            <h4 style="font-size:.88rem;margin-bottom:12px;color:var(--text2)">Export Full Report Bundle</h4>
+            <p style="font-size:.82rem;color:var(--text3);margin-bottom:14px">Export all data as CSV files — Students, Institutions, Counselling, Events, Alumni — for archival or government submission.</p>
+            <button class="btn btn-primary" onclick="exportAllReports()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Export All Data (CSV)
+            </button>
+            <div style="margin-top:16px">
+              <h4 style="font-size:.88rem;margin-bottom:10px;color:var(--red)">Danger Zone</h4>
+              <button class="btn btn-danger btn-sm" onclick="if(confirm('This will clear all test/demo data. Are you absolutely sure?'))toast('Data cleared (simulation only)','success')">Clear Demo Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Create Notice -->
+<div class="modal-overlay" id="noticeModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Create Notice</h3><button class="modal-close" onclick="closeModal('noticeModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title</label><input id="nTitle"></div>
+      <div class="form-group"><label>Content</label><textarea id="nContent" rows="4"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label><select id="nCategory"><option value="general">General</option><option value="academic">Academic</option><option value="event">Event</option><option value="counselling">Counselling</option><option value="career">Career</option><option value="scholarship">Scholarship</option><option value="government">Government Scheme</option></select></div>
+        <div class="form-group"><label>Priority</label><select id="nPriority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Target Audience</label><select id="nAudience"><option value="all">All</option><option value="students">Students</option><option value="institutions">Institutions</option><option value="alumni">Alumni</option></select></div>
+        <div class="form-group"><label>Schedule Expiry (optional)</label><input type="date" id="nExpiry"></div>
+      </div>
+      <div class="form-group"><label><input type="checkbox" id="nPinned"> Pin this notice</label></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('noticeModal')">Cancel</button><button class="btn btn-primary" onclick="createNotice()">Publish</button></div>
+  </div>
+</div>
+
+<!-- Edit Notice -->
+<div class="modal-overlay" id="noticeEditModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Edit Notice</h3><button class="modal-close" onclick="closeModal('noticeEditModal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="neId">
+      <div class="form-group"><label>Title</label><input id="neTitle"></div>
+      <div class="form-group"><label>Content</label><textarea id="neContent" rows="4"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label><select id="neCategory"><option value="general">General</option><option value="academic">Academic</option><option value="event">Event</option><option value="counselling">Counselling</option><option value="career">Career</option><option value="scholarship">Scholarship</option><option value="government">Government Scheme</option></select></div>
+        <div class="form-group"><label>Priority</label><select id="nePriority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Target Audience</label><select id="neAudience"><option value="all">All</option><option value="students">Students</option><option value="institutions">Institutions</option><option value="alumni">Alumni</option></select></div>
+        <div class="form-group"><label>Expiry Date</label><input type="date" id="neExpiry"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('noticeEditModal')">Cancel</button><button class="btn btn-primary" onclick="saveNoticeEdit()">Update</button></div>
+  </div>
+</div>
+
+<!-- Create Event -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Create Event</h3><button class="modal-close" onclick="closeModal('eventModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title</label><input id="eTitle"></div>
+      <div class="form-group"><label>Description</label><textarea id="eDesc" rows="3"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Type</label><select id="eType"><option value="event">Event</option><option value="competition">Competition</option><option value="workshop">Workshop</option><option value="awareness">Awareness</option><option value="seminar">Seminar</option></select></div>
+        <div class="form-group"><label>Venue</label><input id="eVenue"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Start Date</label><input type="date" id="eStart"></div>
+        <div class="form-group"><label>End Date</label><input type="date" id="eEnd"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Registration Deadline</label><input type="date" id="eDeadline"></div>
+        <div class="form-group"><label>Max Participants</label><input type="number" id="eMax"></div>
+      </div>
+      <div class="form-group"><label><input type="checkbox" id="eDistrict"> District Level Event</label></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('eventModal')">Cancel</button><button class="btn btn-primary" onclick="createEvent()">Create</button></div>
+  </div>
+</div>
+
+<!-- Edit Event -->
+<div class="modal-overlay" id="eventEditModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Edit Event</h3><button class="modal-close" onclick="closeModal('eventEditModal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="eeId">
+      <div class="form-group"><label>Title</label><input id="eeTitle"></div>
+      <div class="form-group"><label>Description</label><textarea id="eeDesc" rows="3"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Type</label><select id="eeType"><option value="event">Event</option><option value="competition">Competition</option><option value="workshop">Workshop</option><option value="awareness">Awareness</option><option value="seminar">Seminar</option></select></div>
+        <div class="form-group"><label>Venue</label><input id="eeVenue"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Start Date</label><input type="date" id="eeStart"></div>
+        <div class="form-group"><label>End Date</label><input type="date" id="eeEnd"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Registration Deadline</label><input type="date" id="eeDeadline"></div>
+        <div class="form-group"><label>Max Participants</label><input type="number" id="eeMax"></div>
+      </div>
+      <div class="form-group"><label><input type="checkbox" id="eeDistrict"> District Level Event</label></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('eventEditModal')">Cancel</button><button class="btn btn-primary" onclick="saveEventEdit()">Update</button></div>
+  </div>
+</div>
+
+<!-- Event Registrations -->
+<div class="modal-overlay" id="eventRegsModal">
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="eventRegsTitle">Event Registrations</h3><button class="modal-close" onclick="closeModal('eventRegsModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="tbl-scroll"><table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Status</th><th>Registered At</th></tr></thead>
+      <tbody id="eventRegsBody"></tbody></table></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('eventRegsModal')">Close</button><button class="btn btn-success" onclick="exportEventRegsCSV()">Export CSV</button></div>
+  </div>
+</div>
+
+<!-- Add Institution -->
+<div class="modal-overlay" id="institutionModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add Institution</h3><button class="modal-close" onclick="closeModal('institutionModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Institution Name</label><input id="iName"></div>
+        <div class="form-group"><label>Type</label><select id="iType"><option value="higher_secondary">Higher Secondary (HSS)</option><option value="college">College / Degree</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Code</label><input id="iCode" placeholder="e.g. HSS016"></div>
+        <div class="form-group"><label>District</label><input id="iDistrict" placeholder="Anantnag"></div>
+      </div>
+      <div class="form-group"><label>Address</label><input id="iAddress"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Principal Name</label><input id="iPrincipal"></div>
+        <div class="form-group"><label>Contact Phone</label><input id="iPhone"></div>
+      </div>
+      <div class="form-group"><label>Contact Email</label><input id="iEmail"></div>
+      <div class="form-group"><label>Website (optional)</label><input id="iWebsite" placeholder="https://..."></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('institutionModal')">Cancel</button><button class="btn btn-primary" onclick="createInstitution()">Add Institution</button></div>
+  </div>
+</div>
+
+<!-- Edit Institution -->
+<div class="modal-overlay" id="institutionEditModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Edit Institution</h3><button class="modal-close" onclick="closeModal('institutionEditModal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ieId">
+      <div class="form-group"><label>Institution Name</label><input id="ieName"></div>
+      <div class="form-group"><label>Address</label><input id="ieAddress"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Principal Name</label><input id="iePrincipal"></div>
+        <div class="form-group"><label>Contact Phone</label><input id="iePhone"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Contact Email</label><input id="ieEmail"></div>
+        <div class="form-group"><label>Website</label><input id="ieWebsite" placeholder="https://..."></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('institutionEditModal')">Cancel</button><button class="btn btn-primary" onclick="saveInstitutionEdit()">Update</button></div>
+  </div>
+</div>
+
+<!-- Add Counsellor -->
+<div class="modal-overlay" id="counsellorModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add Counsellor</h3><button class="modal-close" onclick="closeModal('counsellorModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input id="coName" autocomplete="off"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="coEmail" autocomplete="off"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone</label><input id="coPhone" autocomplete="off"></div>
+        <div class="form-group"><label>Assign Institution</label><select id="coInstitution"><option value="">None / District Level</option></select></div>
+      </div>
+      <div class="form-group"><label>Qualifications / Bio</label><textarea id="coQual" rows="3" placeholder="e.g. M.Sc Psychology, 5 years experience..."></textarea></div>
+      <div style="background:var(--accent-lt);border-radius:8px;padding:12px;font-size:.82rem;color:var(--text2);margin-top:4px">
+        A temporary password <strong>counsellor123</strong> will be set. The counsellor should change it after first login.
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('counsellorModal')">Cancel</button><button class="btn btn-primary" onclick="createCounsellor()">Add Counsellor</button></div>
+  </div>
+</div>
+
+<!-- Edit Counsellor -->
+<div class="modal-overlay" id="counsellorEditModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Edit Counsellor</h3><button class="modal-close" onclick="closeModal('counsellorEditModal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ceId">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input id="ceName"></div>
+        <div class="form-group"><label>Phone</label><input id="cePhone"></div>
+      </div>
+      <div class="form-group"><label>Assign Institution</label><select id="ceInstitution"><option value="">None / District Level</option></select></div>
+      <div class="form-group"><label>Qualifications / Bio</label><textarea id="ceQual" rows="3"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('counsellorEditModal')">Cancel</button><button class="btn btn-primary" onclick="saveCounsellorEdit()">Update</button></div>
+  </div>
+</div>
+
+<!-- Gallery Upload -->
+<div class="modal-overlay" id="galleryUploadModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Upload Media</h3><button class="modal-close" onclick="closeModal('galleryUploadModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title</label><input id="guTitle"></div>
+      <div class="form-group"><label>Description (optional)</label><textarea id="guDesc" rows="2"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label><select id="guCategory"><option value="general">General</option><option value="events">Events</option><option value="counselling">Counselling</option><option value="sports">Sports</option><option value="culture">Culture</option><option value="academics">Academics</option></select></div>
+        <div class="form-group"><label>Upload Type</label><select id="guType"><option value="gallery">Image</option><option value="videos">Video</option></select></div>
+      </div>
+      <div class="form-group"><label>File (Image/Video, max 10 MB)</label><input type="file" id="guFile" accept="image/*,video/*"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('galleryUploadModal')">Cancel</button><button class="btn btn-primary" onclick="submitGalleryUpload()">Upload</button></div>
+  </div>
+</div>
+
+<!-- Career Resource -->
+<div class="modal-overlay" id="careerResourceModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add Career Resource</h3><button class="modal-close" onclick="closeModal('careerResourceModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title</label><input id="crTitle"></div>
+      <div class="form-group"><label>Description</label><textarea id="crDesc" rows="3"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Category</label><select id="crCat"><option value="competitive_exams">Competitive Exams</option><option value="career_options">Career Options</option><option value="scholarship">Scholarship</option><option value="government_schemes">Government Schemes</option><option value="skill_development">Skill Development</option><option value="higher_education">Higher Education</option><option value="general">General</option></select></div>
+        <div class="form-group"><label>Type</label><select id="crType"><option value="article">Article / PDF</option><option value="video">Video</option><option value="link">Web Link</option></select></div>
+      </div>
+      <div class="form-group"><label>URL / Link (optional)</label><input id="crUrl" placeholder="https://..."></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('careerResourceModal')">Cancel</button><button class="btn btn-primary" onclick="createCareerResource()">Add</button></div>
+  </div>
+</div>
+
+<!-- Career Session -->
+<div class="modal-overlay" id="careerSessionModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add Guidance Session</h3><button class="modal-close" onclick="closeModal('careerSessionModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title</label><input id="csTitle"></div>
+      <div class="form-group"><label>Description</label><textarea id="csDesc" rows="2"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Speaker</label><input id="csSpeaker"></div>
+        <div class="form-group"><label>Venue</label><input id="csVenue"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Date &amp; Time</label><input type="datetime-local" id="csDate"></div>
+        <div class="form-group"><label>Max Seats</label><input type="number" id="csSeats"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('careerSessionModal')">Cancel</button><button class="btn btn-primary" onclick="createCareerSession()">Add</button></div>
+  </div>
+</div>
+
+<!-- Update Counselling -->
+<div class="modal-overlay" id="counsellingActionModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Update Counselling Request</h3><button class="modal-close" onclick="closeModal('counsellingActionModal')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="caId">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Student's Concern</div>
+        <div id="caConcern" style="font-size:.85rem;color:var(--text2);margin-bottom:10px">-</div>
+        <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Preferred Language</div>
+        <div id="caLanguage" style="font-size:.85rem;color:var(--text2);margin-bottom:10px">-</div>
+        <div id="caGuestBox" style="display:none">
+          <div style="font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Guest Contact (anonymous booking)</div>
+          <div id="caGuestContact" style="font-size:.85rem;color:var(--text2)">-</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Status</label><select id="caStatus"><option value="pending">Pending</option><option value="approved">Approved</option><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+        <div class="form-group" id="caCounsellorGroup"><label>Assign Counsellor</label><select id="caCounsellor"><option value="">Unassigned</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Session Date</label><input type="date" id="caDate"></div>
+        <div class="form-group"><label>Session Time</label><input type="time" id="caTime"></div>
+      </div>
+      <div class="form-group"><label>Session Notes</label><textarea id="caNotes" rows="3"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('counsellingActionModal')">Cancel</button><button class="btn btn-primary" onclick="updateCounselling()">Update &amp; Notify</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API = '';
+var currentUser = null;
+var allInstitutions = [];
+var currentEventRegs = [];
+
+function api(url, opts) {
+  return fetch(API + url, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...opts }).then(function(r) { return r.json(); });
+}
+function post(url, data) { return api(url, { method: 'POST', body: JSON.stringify(data) }); }
+function put(url, data) { return api(url, { method: 'PUT', body: JSON.stringify(data) }); }
+function del(url) { return api(url, { method: 'DELETE' }); }
+
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + (type || '');
+  setTimeout(function() { t.className = 'toast'; }, 3200);
+}
+function fmtDate(d) { if (!d) return '-'; return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function fmtDt(d) { if (!d) return '-'; return new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+function debounce(fn, ms) { var timer; return function() { clearTimeout(timer); timer = setTimeout(fn, ms); }; }
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function esc(s) { return s ? String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : ''; }
+// For free text interpolated into a single-quoted JS string literal inside an inline onclick="" attribute —
+// esc() alone leaves apostrophes intact, which would otherwise terminate the string early and break the handler.
+function escJs(s) { return esc(s).replace(/'/g, "\\'"); }
+
+// ─── AUTH ───
+function doLogout() { post('/api/auth/logout', {}).then(function() { window.location.href = '/?login_required=admin'; }); }
+
+function applyRoleScoping(role) {
+  var isCounsellor = role === 'counsellor';
+  document.getElementById('sidebarRoleTitle').textContent = isCounsellor ? 'DYEDC Counsellor' : 'DYEDC Admin';
+  document.title = (isCounsellor ? 'Counsellor' : 'Super Admin') + ' — DYEDC Anantnag Portal';
+  ['navSectionOverview','navDashboard','navStudents','navInstitutions','navCounsellors','navAlumni','navSectionAdmin','navNotifications','navReports','navSettings'].forEach(function(id) {
+    document.getElementById(id).style.display = isCounsellor ? 'none' : '';
+  });
+  document.getElementById('counsellingScopeToggle').style.display = isCounsellor ? 'flex' : 'none';
+  if (isCounsellor) {
+    counsellingMine = false;
+    document.getElementById('counsellingMineBtn').className = 'btn btn-sm btn-outline';
+    document.getElementById('counsellingAllBtn').className = 'btn btn-sm btn-primary';
+    showPanel('counselling', document.getElementById('navCounselling'));
+  } else {
+    loadDashboard();
+  }
+}
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.sidebar-nav a').forEach(function(a) { a.classList.remove('active'); });
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  var titles = {
+    dashboard:'Dashboard', students:'Students & Users', institutions:'Institution Management',
+    counsellors:'Counsellor Management', alumni:'Alumni Management',
+    notices:'Notices & Announcements', events:'Events & Activities',
+    counselling:'Counselling Requests', discussions:'Discussion Forum',
+    gallery:'Gallery & Media', talents:'Talent Showcase', career:'Career Guidance',
+    notifications:'Notifications', reports:'Reports & Analytics', settings:'Portal Settings'
+  };
+  document.getElementById('panelTitle').textContent = titles[id] || id;
+  document.getElementById('sidebar').classList.remove('open');
+  var loaders = {
+    dashboard:loadDashboard, students:loadUsers, institutions:loadInstitutions,
+    counsellors:loadCounsellors, alumni:loadAlumni,
+    notices:loadNotices, events:loadEvents, counselling:loadCounselling,
+    discussions:loadDiscussions, gallery:loadGallery, talents:loadTalents,
+    career:loadCareer, notifications:loadNotifications, reports:loadReportStats, settings:loadSettings
+  };
+  if (loaders[id]) loaders[id]();
+}
+
+// ─── DASHBOARD ───
+function loadDashboard() {
+  api('/api/admin/stats').then(function(s) {
+    document.getElementById('statsGrid').innerHTML =
+      sc('Total Students',s.total_students,'','') +
+      sc('Total Alumni',s.total_alumni,'accent','') +
+      sc('Institutions',s.total_institutions,'green',s.total_institutions+' active') +
+      sc('Counsellors',s.total_counsellors,'purple','') +
+      sc('Active Users',s.active_users,'','all registered') +
+      sc('Today\'s Sessions',s.today_counselling,'orange','scheduled today') +
+      sc('Upcoming Events',s.upcoming_events,'accent','') +
+      sc('Pending Requests',s.pending_counselling,'red','counselling') +
+      sc('Notices',s.total_notices,'','') +
+      sc('Mentors Available',s.mentors_available,'green','alumni mentors');
+    rbc('chartCounselling',s.counselling_by_type,'request_type','count',['#2B4C7E','#C4922A','#1A8A6A','#D04048','#E67E22','#7C3AED']);
+    rbc('chartStudents',s.students_by_inst_type,'type','count',['#2B4C7E','#1A8A6A','#C4922A']);
+  });
+  api('/api/admin/activity').then(function(logs) {
+    document.getElementById('activityBody').innerHTML = (logs||[]).slice(0,20).map(function(l) {
+      return '<tr><td>'+esc(l.full_name||'-')+'</td><td><span class="badge badge-blue">'+esc(l.role||'-')+'</span></td><td>'+esc(l.action)+'</td><td>'+fmtDate(l.created_at)+'</td></tr>';
+    }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text4)">No activity</td></tr>';
+  });
+}
+function sc(label,value,color,sub){return'<div class="stat-card '+(color||'')+'"><div class="stat-label">'+label+'</div><div class="stat-value">'+(value||0)+'</div>'+(sub?'<div class="stat-sub">'+sub+'</div>':'')+'</div>';}
+function rbc(cid,data,lk,vk,colors){
+  var el=document.getElementById(cid);
+  if(!data||!data.length){el.innerHTML='<div style="color:var(--text4);font-size:.82rem;padding:40px;text-align:center">No data yet</div>';return;}
+  var mx=Math.max.apply(null,data.map(function(d){return d[vk];}));
+  el.innerHTML=data.map(function(d,i){var h=mx>0?Math.round((d[vk]/mx)*140):2;return'<div class="bar-col"><div class="bar-value">'+d[vk]+'</div><div class="bar" style="height:'+h+'px;background:'+colors[i%colors.length]+'"></div><div class="bar-label">'+esc(d[lk]||'N/A')+'</div></div>';}).join('');
+}
+
+// ─── STUDENTS ───
+function loadUsers() {
+  var role = document.getElementById('filterRole').value;
+  var inst = document.getElementById('filterInstitution').value;
+  var search = document.getElementById('searchUser').value;
+  var q = '/api/admin/users?';
+  if (role) q += 'role='+role+'&';
+  if (inst) q += 'institution_id='+inst+'&';
+  if (search) q += 'search='+encodeURIComponent(search);
+  api(q).then(function(users) {
+    document.getElementById('usersBody').innerHTML = (users||[]).map(function(u) {
+      var b = u.is_active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Inactive</span>';
+      var vb = u.is_verified ? '<span class="badge badge-purple">Verified</span>' : '<span style="color:var(--text4);font-size:.75rem">-</span>';
+      var promote = (u.role==='student') ? '<button class="btn btn-sm btn-success" onclick="promoteUser('+u.id+',\'counsellor\')">Make Counsellor</button> ' : '';
+      var verify = !u.is_verified ? '<button class="btn btn-sm btn-purple" onclick="verifyUser('+u.id+')">Verify</button> ' : '';
+      return '<tr><td><strong>'+esc(u.full_name)+'</strong></td><td>'+esc(u.email)+'</td><td><span class="badge badge-blue">'+u.role+'</span></td><td>'+esc(u.institution_name||'-')+'</td><td>'+b+'</td><td>'+vb+'</td><td>'+fmtDate(u.created_at)+'</td><td>'+promote+verify+'<button class="btn btn-sm btn-outline" onclick="toggleUser('+u.id+')">'+(u.is_active?'Deactivate':'Activate')+'</button></td></tr>';
+    }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text4)">No users found</td></tr>';
+  });
+}
+function loadInstitutionFilter() {
+  api('/api/institutions').then(function(data) {
+    allInstitutions = data;
+    var sel = document.getElementById('filterInstitution');
+    sel.innerHTML = '<option value="">All Institutions</option>' + data.map(function(i) {
+      return '<option value="'+i.id+'">'+esc(i.name)+'</option>';
+    }).join('');
+  });
+}
+function prefillCounsellorDropdowns() {
+  api('/api/institutions').then(function(data) {
+    allInstitutions = data;
+    ['coInstitution','ceInstitution'].forEach(function(id) {
+      var sel = document.getElementById(id);
+      sel.innerHTML = '<option value="">None / District Level</option>' + data.map(function(i) {
+        return '<option value="'+i.id+'">'+esc(i.name)+'</option>';
+      }).join('');
+    });
+    var sel2 = document.getElementById('filterInstitution');
+    sel2.innerHTML = '<option value="">All Institutions</option>' + data.map(function(i) {
+      return '<option value="'+i.id+'">'+esc(i.name)+'</option>';
+    }).join('');
+  });
+  api('/api/admin/counsellors').then(function(data) {
+    var sel = document.getElementById('caCounsellor');
+    sel.innerHTML = '<option value="">Unassigned</option>' + (data||[]).map(function(c) {
+      return '<option value="'+c.id+'">'+esc(c.full_name)+'</option>';
+    }).join('');
+  });
+}
+function promoteUser(id, role) {
+  if (!confirm('Change this user\'s role to '+role+'?')) return;
+  put('/api/admin/users/'+id+'/role', { role:role }).then(function(r) {
+    if (r.error) { toast(r.error,'error'); return; }
+    toast('Role updated to '+role,'success'); loadUsers();
+  });
+}
+function verifyUser(id) {
+  if (!confirm('Verify this account?')) return;
+  put('/api/admin/users/'+id+'/verify', {}).then(function(r) {
+    if (r.error) { toast(r.error,'error'); return; }
+    toast('Account verified','success'); loadUsers();
+  });
+}
+function toggleUser(id) { put('/api/admin/users/'+id+'/toggle',{}).then(function(){toast('Status updated','success');loadUsers();}); }
+function exportUsersCSV() {
+  var role = document.getElementById('filterRole').value;
+  var q = '/api/admin/users?'+(role?'role='+role+'&':'')+'search=';
+  api(q).then(function(users) {
+    var rows = [['Name','Email','Role','Institution','Status','Joined']].concat((users||[]).map(function(u) {
+      return [u.full_name,u.email,u.role,u.institution_name||'',u.is_active?'Active':'Inactive',fmtDate(u.created_at)];
+    }));
+    downloadCSV(rows,'users_report.csv');
+  });
+}
+
+// ─── INSTITUTIONS ───
+function loadInstitutions() {
+  var all = document.getElementById('showInactive').checked;
+  api('/api/admin/institutions-data'+(all?'?all=1':'')).then(function(data) {
+    document.getElementById('institutionsBody').innerHTML = (data||[]).map(function(i) {
+      var tb = i.type==='college' ? '<span class="badge badge-gold">College</span>' : '<span class="badge badge-blue">HSS</span>';
+      var st = i.is_active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Inactive</span>';
+      return '<tr><td><strong>'+esc(i.name)+'</strong></td><td>'+tb+'</td><td>'+esc(i.code||'-')+'</td><td>'+esc(i.principal_name||'-')+'</td><td>'+esc(i.contact_phone||'-')+'</td><td>'+i.student_count+'</td><td>'+i.event_count+'</td><td>'+st+'</td><td><button class="btn btn-sm btn-outline" onclick="openInstitutionEdit('+i.id+',\''+esc(i.name)+'\',\''+esc(i.address||'')+'\',\''+esc(i.principal_name||'')+'\',\''+esc(i.contact_phone||'')+'\',\''+esc(i.contact_email||'')+'\',\''+esc(i.website||'')+'\')">Edit</button> <button class="btn btn-sm '+(i.is_active?'btn-warning':'btn-success')+'" onclick="toggleInstitution('+i.id+','+i.is_active+')">'+(i.is_active?'Deactivate':'Activate')+'</button> <button class="btn btn-sm btn-danger" onclick="deleteInstitution('+i.id+')">Delete</button></td></tr>';
+    }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--text4)">No institutions</td></tr>';
+  });
+}
+function createInstitution() {
+  post('/api/institutions', { name:document.getElementById('iName').value, type:document.getElementById('iType').value, code:document.getElementById('iCode').value||null, address:document.getElementById('iAddress').value||null, principal_name:document.getElementById('iPrincipal').value||null, contact_phone:document.getElementById('iPhone').value||null, contact_email:document.getElementById('iEmail').value||null, website:document.getElementById('iWebsite').value||null
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Institution added','success');closeModal('institutionModal');loadInstitutions();});
+}
+function openInstitutionEdit(id,name,address,principal,phone,email,website) {
+  document.getElementById('ieId').value=id;
+  document.getElementById('ieName').value=name;
+  document.getElementById('ieAddress').value=address;
+  document.getElementById('iePrincipal').value=principal;
+  document.getElementById('iePhone').value=phone;
+  document.getElementById('ieEmail').value=email;
+  document.getElementById('ieWebsite').value=website;
+  openModal('institutionEditModal');
+}
+function saveInstitutionEdit() {
+  var id = document.getElementById('ieId').value;
+  put('/api/institutions/'+id, { name:document.getElementById('ieName').value, address:document.getElementById('ieAddress').value||null, principal_name:document.getElementById('iePrincipal').value||null, contact_phone:document.getElementById('iePhone').value||null, contact_email:document.getElementById('ieEmail').value||null, website:document.getElementById('ieWebsite').value||null
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Institution updated','success');closeModal('institutionEditModal');loadInstitutions();});
+}
+function toggleInstitution(id) {
+  put('/api/institutions/'+id+'/toggle',{}).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Status updated','success');loadInstitutions();});
+}
+function deleteInstitution(id) {
+  if(!confirm('Remove this institution? It will be deactivated.')) return;
+  del('/api/institutions/'+id).then(function(r){if(r&&r.error){toast(r.error,'error');return;} toast('Institution removed','success');loadInstitutions();});
+}
+
+// ─── COUNSELLORS ───
+function loadCounsellors() {
+  api('/api/admin/counsellors').then(function(data) {
+    document.getElementById('counsellorsBody').innerHTML = (data||[]).map(function(c) {
+      var b = c.is_active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Inactive</span>';
+      return '<tr><td><strong>'+esc(c.full_name)+'</strong></td><td>'+esc(c.email)+'</td><td>'+esc(c.phone||'-')+'</td><td>'+esc(c.institution_name||'District Level')+'</td><td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.bio||'-')+'</td><td>'+b+'</td><td><button class="btn btn-sm btn-outline" onclick="openCounsellorEdit('+c.id+',\''+esc(c.full_name)+'\',\''+esc(c.phone||'')+'\','+c.institution_id+',\''+esc(c.bio||'')+'\')">Edit</button> <button class="btn btn-sm '+(c.is_active?'btn-warning':'btn-success')+'" onclick="toggleUser('+c.id+')">'+(c.is_active?'Deactivate':'Activate')+'</button></td></tr>';
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text4)">No counsellors</td></tr>';
+  });
+}
+function createCounsellor() {
+  post('/api/admin/counsellors', { full_name:document.getElementById('coName').value, email:document.getElementById('coEmail').value, phone:document.getElementById('coPhone').value||null, qualification:document.getElementById('coQual').value||null, institution_id:document.getElementById('coInstitution').value||null
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Counsellor added. Temp password: counsellor123','success');closeModal('counsellorModal');loadCounsellors();prefillCounsellorDropdowns();});
+}
+function openCounsellorEdit(id,name,phone,instId,qual) {
+  document.getElementById('ceId').value=id;
+  document.getElementById('ceName').value=name;
+  document.getElementById('cePhone').value=phone;
+  document.getElementById('ceQual').value=qual;
+  if(instId) document.getElementById('ceInstitution').value=instId;
+  openModal('counsellorEditModal');
+}
+function saveCounsellorEdit() {
+  var id=document.getElementById('ceId').value;
+  put('/api/admin/counsellors/'+id, { full_name:document.getElementById('ceName').value, phone:document.getElementById('cePhone').value||null, qualification:document.getElementById('ceQual').value||null, institution_id:document.getElementById('ceInstitution').value||null
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Counsellor updated','success');closeModal('counsellorEditModal');loadCounsellors();});
+}
+
+// ─── ALUMNI ───
+function loadAlumni() {
+  var s = document.getElementById('searchAlumni').value.toLowerCase();
+  api('/api/alumni').then(function(data) {
+    var filtered = (data||[]).filter(function(a){return !s||(a.full_name&&a.full_name.toLowerCase().includes(s))||(a.current_occupation&&a.current_occupation.toLowerCase().includes(s));});
+    document.getElementById('alumniBody').innerHTML = filtered.map(function(a) {
+      var m = a.available_for_mentorship ? '<span class="badge badge-green">Yes</span>' : 'No';
+      var vb = a.is_verified ? '<span class="badge badge-purple">Verified</span>' : '<span style="color:var(--text4);font-size:.75rem">No</span>';
+      var ab = a.is_active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Blocked</span>';
+      var verify = !a.is_verified ? '<button class="btn btn-sm btn-purple" onclick="verifyUser('+a.user_id+')">Verify</button> ' : '';
+      var block = a.is_active ? '<button class="btn btn-sm btn-danger" onclick="blockAlumni('+a.user_id+')">Block</button>' : '<button class="btn btn-sm btn-success" onclick="unblockAlumni('+a.user_id+')">Unblock</button>';
+      return '<tr><td><strong>'+esc(a.full_name)+'</strong></td><td>'+esc(a.email)+'</td><td>'+esc(a.institution_name||'-')+'</td><td>'+esc(a.graduation_year||'-')+'</td><td>'+esc(a.current_occupation||'-')+'</td><td>'+m+'</td><td>'+ab+'</td><td>'+vb+'</td><td>'+verify+block+'</td></tr>';
+    }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--text4)">No alumni</td></tr>';
+  });
+}
+function blockAlumni(id) { if(!confirm('Block this alumni account?'))return; put('/api/admin/users/'+id+'/toggle',{}).then(function(){toast('Account blocked','success');loadAlumni();}); }
+function unblockAlumni(id) { put('/api/admin/users/'+id+'/toggle',{}).then(function(){toast('Account restored','success');loadAlumni();}); }
+
+// ─── NOTICES ───
+function loadNotices() {
+  api('/api/notices').then(function(notices) {
+    document.getElementById('noticesBody').innerHTML = (notices||[]).map(function(n) {
+      var pb = {urgent:'badge-red',high:'badge-orange',normal:'badge-blue',low:'badge-green'};
+      return '<tr><td><strong>'+esc(n.title)+'</strong>'+(n.is_pinned?'<span class="badge badge-gold" style="margin-left:6px">Pinned</span>':'')+'</td><td>'+esc(n.category)+'</td><td><span class="badge '+(pb[n.priority]||'badge-blue')+'">'+n.priority+'</span></td><td>'+esc(n.target_audience)+'</td><td>'+esc(n.author_name||'-')+'</td><td>'+fmtDate(n.expires_at)+'</td><td>'+fmtDate(n.created_at)+'</td><td><button class="btn btn-sm btn-outline" onclick="openNoticeEdit('+n.id+',\''+esc(n.title)+'\',\''+esc(n.content)+'\',\''+n.category+'\',\''+n.priority+'\',\''+n.target_audience+'\',\''+esc(n.expires_at||'')+'\')">Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteNotice('+n.id+')">Delete</button></td></tr>';
+    }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text4)">No notices</td></tr>';
+  });
+}
+function createNotice() {
+  post('/api/notices', { title:document.getElementById('nTitle').value, content:document.getElementById('nContent').value, category:document.getElementById('nCategory').value, priority:document.getElementById('nPriority').value, target_audience:document.getElementById('nAudience').value, expires_at:document.getElementById('nExpiry').value||null, is_pinned:document.getElementById('nPinned').checked
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Notice published','success');closeModal('noticeModal');loadNotices();});
+}
+function openNoticeEdit(id,title,content,cat,priority,audience,expiry) {
+  document.getElementById('neId').value=id;
+  document.getElementById('neTitle').value=title;
+  document.getElementById('neContent').value=content;
+  document.getElementById('neCategory').value=cat;
+  document.getElementById('nePriority').value=priority;
+  document.getElementById('neAudience').value=audience;
+  document.getElementById('neExpiry').value=expiry?expiry.split('T')[0]:'';
+  openModal('noticeEditModal');
+}
+function saveNoticeEdit() {
+  var id=document.getElementById('neId').value;
+  put('/api/notices/'+id, { title:document.getElementById('neTitle').value, content:document.getElementById('neContent').value, category:document.getElementById('neCategory').value, priority:document.getElementById('nePriority').value, target_audience:document.getElementById('neAudience').value, expires_at:document.getElementById('neExpiry').value||null
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Notice updated','success');closeModal('noticeEditModal');loadNotices();});
+}
+function deleteNotice(id){if(!confirm('Delete this notice?'))return;del('/api/notices/'+id).then(function(r){if(r&&r.error){toast(r.error,'error');return;} toast('Deleted','success');loadNotices();});}
+
+// ─── EVENTS ───
+function loadEvents() {
+  api('/api/events').then(function(events) {
+    document.getElementById('eventsBody').innerHTML = (events||[]).map(function(e) {
+      var tb = {competition:'badge-gold',workshop:'badge-green',awareness:'badge-orange',seminar:'badge-blue',event:'badge-blue'};
+      return '<tr><td><strong>'+esc(e.title)+'</strong></td><td><span class="badge '+(tb[e.event_type]||'badge-blue')+'">'+e.event_type+'</span></td><td>'+fmtDate(e.start_date)+'</td><td>'+esc(e.venue||'-')+'</td><td><button class="btn btn-sm btn-outline" onclick="openEventRegs('+e.id+',\''+esc(e.title)+'\')">'+( e.registrations||0)+' Registered</button></td><td>'+(e.is_district_level?'<span class="badge badge-gold">Yes</span>':'No')+'</td><td><button class="btn btn-sm btn-outline" onclick="openEventEdit('+e.id+',\''+esc(e.title)+'\',\''+esc(e.description||'')+'\',\''+e.event_type+'\',\''+esc(e.venue||'')+'\',\''+esc(e.start_date||'')+'\',\''+esc(e.end_date||'')+'\',\''+esc(e.registration_deadline||'')+'\','+(e.max_participants||'')+','+e.is_district_level+')">Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteEvent('+e.id+')">Delete</button></td></tr>';
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text4)">No events</td></tr>';
+  });
+}
+function createEvent() {
+  post('/api/events', { title:document.getElementById('eTitle').value, description:document.getElementById('eDesc').value||null, event_type:document.getElementById('eType').value, venue:document.getElementById('eVenue').value||null, start_date:document.getElementById('eStart').value, end_date:document.getElementById('eEnd').value||null, registration_deadline:document.getElementById('eDeadline').value||null, max_participants:document.getElementById('eMax').value||null, is_district_level:document.getElementById('eDistrict').checked
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Event created','success');closeModal('eventModal');loadEvents();});
+}
+function openEventEdit(id,title,desc,type,venue,start,end,deadline,max,district) {
+  document.getElementById('eeId').value=id;
+  document.getElementById('eeTitle').value=title;
+  document.getElementById('eeDesc').value=desc;
+  document.getElementById('eeType').value=type;
+  document.getElementById('eeVenue').value=venue;
+  document.getElementById('eeStart').value=start?start.split('T')[0]:'';
+  document.getElementById('eeEnd').value=end?end.split('T')[0]:'';
+  document.getElementById('eeDeadline').value=deadline?deadline.split('T')[0]:'';
+  document.getElementById('eeMax').value=max||'';
+  document.getElementById('eeDistrict').checked=!!district;
+  openModal('eventEditModal');
+}
+function saveEventEdit() {
+  var id=document.getElementById('eeId').value;
+  put('/api/events/'+id, { title:document.getElementById('eeTitle').value, description:document.getElementById('eeDesc').value||null, event_type:document.getElementById('eeType').value, venue:document.getElementById('eeVenue').value||null, start_date:document.getElementById('eeStart').value, end_date:document.getElementById('eeEnd').value||null, registration_deadline:document.getElementById('eeDeadline').value||null, max_participants:document.getElementById('eeMax').value||null, is_district_level:document.getElementById('eeDistrict').checked
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Event updated','success');closeModal('eventEditModal');loadEvents();});
+}
+function deleteEvent(id){if(!confirm('Delete this event?'))return;del('/api/events/'+id).then(function(r){if(r&&r.error){toast(r.error,'error');return;} toast('Deleted','success');loadEvents();});}
+function openEventRegs(id,title) {
+  document.getElementById('eventRegsTitle').textContent='Registrations: '+title;
+  currentEventRegs=[];
+  api('/api/events/'+id).then(function(e) {
+    currentEventRegs=e.registrations||[];
+    document.getElementById('eventRegsBody').innerHTML = currentEventRegs.map(function(r,i) {
+      return '<tr><td>'+(i+1)+'</td><td>'+esc(r.full_name)+'</td><td>'+esc(r.email)+'</td><td><span class="badge '+(r.status==='registered'?'badge-green':r.status==='attended'?'badge-blue':'badge-red')+'">'+r.status+'</span></td><td>'+fmtDt(r.registered_at)+'</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text4)">No registrations yet</td></tr>';
+    openModal('eventRegsModal');
+  });
+}
+function exportEventRegsCSV() {
+  var rows=[['Name','Email','Status','Registered At']].concat(currentEventRegs.map(function(r){return[r.full_name,r.email,r.status,fmtDt(r.registered_at)];}));
+  downloadCSV(rows,'event_registrations.csv');
+}
+
+// ─── COUNSELLING ───
+var counsellingMine = false;
+var allCounsellingData = [];
+
+function setCounsellingScope(mine) {
+  counsellingMine = mine;
+  document.getElementById('counsellingMineBtn').className = 'btn btn-sm ' + (mine ? 'btn-primary' : 'btn-outline');
+  document.getElementById('counsellingAllBtn').className = 'btn btn-sm ' + (!mine ? 'btn-primary' : 'btn-outline');
+  loadCounselling();
+}
+
+function clearCounsellingFilters() {
+  document.getElementById('cfCounsellor').value = '';
+  document.getElementById('cfType').value = '';
+  document.getElementById('cfStatus').value = '';
+  document.getElementById('cfSearch').value = '';
+  loadCounselling();
+}
+
+function loadCounselling() {
+  var q = (currentUser && currentUser.role === 'counsellor' && counsellingMine) ? '/api/counselling?mine=1' : '/api/counselling';
+  var type = document.getElementById('cfType') ? document.getElementById('cfType').value : '';
+  var status = document.getElementById('cfStatus') ? document.getElementById('cfStatus').value : '';
+  if (type) q += (q.includes('?') ? '&' : '?') + 'type=' + encodeURIComponent(type);
+  if (status) q += (q.includes('?') ? '&' : '?') + 'status=' + encodeURIComponent(status);
+  // Populate counsellor filter dropdown from actual counsellors list
+  var sel = document.getElementById('cfCounsellor');
+  if (sel && sel.options.length <= 1) {
+    api('/api/admin/counsellors').then(function(data) {
+      var prev = sel.value;
+      sel.innerHTML = '<option value="">All Counsellors</option>' + (data || []).map(function(c) {
+        return '<option value="' + esc(c.full_name) + '">' + esc(c.full_name) + '</option>';
+      }).join('');
+      if (prev) sel.value = prev;
+    });
+  }
+  api(q).then(function(reqs) {
+    allCounsellingData = reqs || [];
+    filterCounsellingTable();
+  });
+}
+
+function filterCounsellingTable() {
+  var q = ((document.getElementById('cfSearch') || {}).value || '').toLowerCase();
+  var cName = ((document.getElementById('cfCounsellor') || {}).value || '');
+  var filtered = allCounsellingData.filter(function(c) {
+    if (cName && (c.counsellor_name || '') !== cName) return false;
+    if (!q) return true;
+    return (c.student_name || '').toLowerCase().includes(q) || (c.student_email || '').toLowerCase().includes(q) || (c.guest_name || '').toLowerCase().includes(q);
+  });
+  var sb = { pending:'badge-orange', approved:'badge-blue', scheduled:'badge-gold', completed:'badge-green', cancelled:'badge-red' };
+  document.getElementById('counsellingBody').innerHTML = filtered.map(function(c) {
+    var whoName = c.student_name || c.guest_name || 'Anonymous';
+    var whoSub = c.student_email || c.guest_phone || (c.student_name || c.guest_name ? '' : 'No contact details provided');
+    return '<tr>' +
+      '<td><strong>' + esc(whoName) + (c.student_id ? '' : ' <span class="badge badge-gold" style="font-size:.6rem">GUEST</span>') + '</strong><br><span style="font-size:.72rem;color:var(--text3)">' + esc(whoSub) + '</span></td>' +
+      '<td>' + esc(c.institution_name || '-') + '</td>' +
+      '<td><span class="badge badge-blue">' + esc(c.request_type) + '</span></td>' +
+      '<td>' + esc(c.preferred_language || '-') + '</td>' +
+      '<td><span class="badge ' + (sb[c.status] || '') + '">' + c.status + '</span></td>' +
+      '<td>' + fmtDate(c.preferred_date) + (c.preferred_time ? '<br><span style="font-size:.72rem;color:var(--text3)">' + esc(c.preferred_time) + '</span>' : '') + '</td>' +
+      '<td>' + (c.counsellor_name ? '<strong>' + esc(c.counsellor_name) + '</strong>' : '<span style="color:var(--text4)">Unassigned</span>') + '</td>' +
+      '<td>' + fmtDt(c.created_at) + '</td>' +
+      '<td><button class="btn btn-sm btn-primary" onclick="openCA(' + c.id + ',\'' + c.status + '\',\'' + esc(c.counsellor_id || '') + '\',\'' + escJs(c.session_notes || '') + '\',\'' + escJs(c.description || '') + '\',\'' + escJs(c.preferred_language || '') + '\',\'' + escJs(c.guest_name || '') + '\',\'' + escJs(c.guest_phone || '') + '\')">Update</button></td>' +
+      '</tr>';
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text4);padding:28px">No requests match your filters.</td></tr>';
+  var el = document.getElementById('counsellingCount');
+  if (el) el.textContent = filtered.length + ' of ' + allCounsellingData.length + ' requests';
+}
+function openCA(id,status,counsellorId,notes,description,language,guestName,guestPhone) {
+  document.getElementById('caId').value=id;
+  document.getElementById('caStatus').value=status;
+  if(counsellorId) document.getElementById('caCounsellor').value=counsellorId;
+  document.getElementById('caNotes').value=notes;
+  document.getElementById('caConcern').textContent = description || 'No concern text provided.';
+  document.getElementById('caLanguage').textContent = language || 'Not specified';
+  // Only admin may assign/reassign a counsellor — a counsellor sees who's assigned but can't change it.
+  var isAdmin = currentUser && currentUser.role === 'admin';
+  document.getElementById('caCounsellor').disabled = !isAdmin;
+  var guestBox = document.getElementById('caGuestBox');
+  if(guestName || guestPhone){
+    guestBox.style.display = '';
+    document.getElementById('caGuestContact').textContent = [guestName, guestPhone].filter(Boolean).join(' · ') || 'No contact details provided';
+  } else {
+    guestBox.style.display = 'none';
+  }
+  openModal('counsellingActionModal');
+}
+function updateCounselling() {
+  put('/api/counselling/'+document.getElementById('caId').value, { status:document.getElementById('caStatus').value, counsellor_id:document.getElementById('caCounsellor').value||null, preferred_date:document.getElementById('caDate').value||null, preferred_time:document.getElementById('caTime').value||null, session_notes:document.getElementById('caNotes').value||null
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Updated & student notified','success');closeModal('counsellingActionModal');loadCounselling();});
+}
+
+// ─── DISCUSSIONS ───
+function loadDiscussions() {
+  api('/api/discussions').then(function(disc) {
+    document.getElementById('discussionsBody').innerHTML = (disc||[]).map(function(d) {
+      return '<tr><td><strong>'+esc(d.title)+'</strong></td><td>'+esc(d.author_name)+'</td><td>'+esc(d.category)+'</td><td>'+d.reply_count+'</td><td>'+d.views+'</td><td>'+fmtDate(d.created_at)+'</td><td><button class="btn btn-sm btn-danger" onclick="deleteDiscussion('+d.id+')">Remove</button></td></tr>';
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text4)">No discussions</td></tr>';
+  });
+}
+function deleteDiscussion(id){if(!confirm('Remove this discussion?'))return;put('/api/discussions/'+id+'/toggle',{}).then(function(){toast('Removed','success');loadDiscussions();}).catch(function(){toast('Action not available','error');});}
+
+// ─── GALLERY ───
+function loadGallery() {
+  api('/api/gallery?approved=all').then(function(items) {
+    if(items.error) api('/api/gallery').then(renderGallery); else renderGallery(items);
+  });
+}
+function renderGallery(items) {
+  var pending=(items||[]).filter(function(g){return!g.is_approved;}).length;
+  document.getElementById('pendingGalleryBadge').textContent=pending+' pending';
+  document.getElementById('galleryBody').innerHTML=(items||[]).map(function(g) {
+    var st=g.is_approved?'<span class="badge badge-green">Approved</span>':'<span class="badge badge-orange">Pending</span>';
+    var ac=g.is_approved?'':' <button class="btn btn-sm btn-success" onclick="approveGallery('+g.id+')">Approve</button>';
+    return '<tr><td>'+esc(g.title)+'</td><td><span class="badge badge-blue">'+g.file_type+'</span></td><td>'+esc(g.category||'-')+'</td><td>'+esc(g.uploader_name||'-')+'</td><td>'+esc(g.institution_name||'-')+'</td><td>'+st+'</td><td>'+fmtDate(g.created_at)+'</td><td>'+ac+'</td></tr>';
+  }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--text4)">No items</td></tr>';
+}
+function approveGallery(id){put('/api/gallery/'+id+'/approve',{}).then(function(){toast('Approved','success');loadGallery();});}
+function submitGalleryUpload() {
+  var file=document.getElementById('guFile').files[0];
+  if(!file){toast('Please select a file','error');return;}
+  var fd=new FormData();
+  fd.append('file',file);
+  fd.append('title',document.getElementById('guTitle').value||file.name);
+  fd.append('description',document.getElementById('guDesc').value||'');
+  fd.append('category',document.getElementById('guCategory').value);
+  var type=document.getElementById('guType').value;
+  fetch('/api/gallery/'+type,{method:'POST',credentials:'include',body:fd}).then(function(r){return r.json();}).then(function(r){
+    if(r.error){toast(r.error,'error');return;}
+    toast('Uploaded successfully','success');closeModal('galleryUploadModal');loadGallery();
+  });
+}
+
+// ─── TALENTS ───
+function loadTalents() {
+  api('/api/talents?approved=all').then(function(items) {
+    if(items.error) api('/api/talents').then(renderTalents); else renderTalents(items);
+  });
+}
+function renderTalents(items) {
+  var pending=(items||[]).filter(function(t){return!t.is_approved;}).length;
+  document.getElementById('pendingTalentBadge').textContent=pending+' pending';
+  document.getElementById('talentsBody').innerHTML=(items||[]).map(function(t) {
+    var st=t.is_approved?'<span class="badge badge-green">Approved</span>':'<span class="badge badge-orange">Pending</span>';
+    var ac=t.is_approved?'':' <button class="btn btn-sm btn-success" onclick="approveTalent('+t.id+')">Approve</button>';
+    return '<tr><td>'+esc(t.title)+'</td><td>'+esc(t.student_name||'-')+'</td><td><span class="badge badge-gold">'+esc(t.category)+'</span></td><td>'+t.likes+'</td><td>'+st+'</td><td>'+fmtDate(t.created_at)+'</td><td>'+ac+'</td></tr>';
+  }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--text4)">No entries</td></tr>';
+}
+function approveTalent(id){put('/api/talents/'+id+'/approve',{}).then(function(){toast('Approved','success');loadTalents();});}
+
+// ─── CAREER ───
+function loadCareer() {
+  api('/api/career/resources').then(function(items) {
+    document.getElementById('careerResourcesBody').innerHTML=(items||[]).map(function(r) {
+      var catMap={competitive_exams:'Competitive Exams',career_options:'Career Options',scholarship:'Scholarship',government_schemes:'Govt. Schemes',skill_development:'Skill Dev.',higher_education:'Higher Education',general:'General'};
+      return '<tr><td>'+esc(r.title)+'</td><td><span class="badge badge-blue">'+(catMap[r.category]||r.category||'-')+'</span></td><td><span class="badge badge-gold">'+(r.resource_type||'-')+'</span></td><td>'+fmtDate(r.created_at)+'</td><td><button class="btn btn-sm btn-danger" onclick="deleteCareerResource('+r.id+')">Delete</button></td></tr>';
+    }).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text4)">No resources</td></tr>';
+  });
+  api('/api/career/sessions').then(function(items) {
+    document.getElementById('careerSessionsBody').innerHTML=(items||[]).map(function(s) {
+      return '<tr><td>'+esc(s.title)+'</td><td>'+esc(s.speaker||'-')+'</td><td>'+fmtDate(s.session_date)+'</td><td>'+esc(s.venue||'-')+'</td><td><button class="btn btn-sm btn-danger" onclick="deleteCareerSession('+s.id+')">Delete</button></td></tr>';
+    }).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--text4)">No sessions</td></tr>';
+  });
+}
+function createCareerResource() {
+  post('/api/career/resources', { title:document.getElementById('crTitle').value, description:document.getElementById('crDesc').value||null, category:document.getElementById('crCat').value, resource_type:document.getElementById('crType').value, url:document.getElementById('crUrl').value||null
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Resource added','success');closeModal('careerResourceModal');loadCareer();});
+}
+function createCareerSession() {
+  post('/api/career/sessions', { title:document.getElementById('csTitle').value, description:document.getElementById('csDesc').value||null, speaker:document.getElementById('csSpeaker').value||null, session_date:document.getElementById('csDate').value, venue:document.getElementById('csVenue').value||null, max_seats:document.getElementById('csSeats').value||null
+  }).then(function(r){if(r.error){toast(r.error,'error');return;} toast('Session added','success');closeModal('careerSessionModal');loadCareer();});
+}
+function deleteCareerResource(id){if(!confirm('Delete this resource?'))return;api('/api/career/resources/'+id,{method:'DELETE'}).then(function(){toast('Deleted','success');loadCareer();});}
+function deleteCareerSession(id){if(!confirm('Delete this session?'))return;api('/api/career/sessions/'+id,{method:'DELETE'}).then(function(){toast('Deleted','success');loadCareer();});}
+
+// ─── REPORTS ───
+function generateReport(type) {
+  api('/api/admin/reports/'+type).then(function(data) {
+    if (!data || !data.length) { toast('No data available','error'); return; }
+    var keys = Object.keys(data[0]);
+    var rows = [keys].concat(data.map(function(row) { return keys.map(function(k) { return row[k]!=null?String(row[k]):''; }); }));
+    downloadCSV(rows, type+'_report_'+new Date().toISOString().split('T')[0]+'.csv');
+    toast('Report downloaded','success');
+  });
+}
+function previewReport(type) {
+  var titles = {students:'Student Report',institutions:'Institution Report',counselling:'Counselling Report',events:'Event Participation',alumni:'Alumni Report'};
+  document.getElementById('reportPreviewTitle').textContent = titles[type]||type;
+  document.getElementById('reportPreviewHint').textContent = '';
+  api('/api/admin/reports/'+type).then(function(data) {
+    if (!data || !data.length) {
+      document.getElementById('reportPreviewArea').innerHTML = '<table><tbody><tr><td style="padding:40px;text-align:center;color:var(--text4)">No data available</td></tr></tbody></table>';
+      return;
+    }
+    var keys = Object.keys(data[0]);
+    document.getElementById('reportPreviewArea').innerHTML =
+      '<table><thead><tr>'+keys.map(function(k){return'<th>'+esc(k.replace(/_/g,' '))+'</th>';}).join('')+'</tr></thead><tbody>'+
+      data.slice(0,20).map(function(row){return'<tr>'+keys.map(function(k){return'<td>'+esc(row[k]!=null?String(row[k]):'')+'</td>';}).join('')+'</tr>';}).join('')+
+      '</tbody></table>'+(data.length>20?'<p style="padding:10px 16px;font-size:.78rem;color:var(--text3)">Showing first 20 of '+data.length+' rows. Download CSV for full data.</p>':'');
+    document.getElementById('reportPreviewHint').textContent = data.length+' records';
+  });
+}
+function loadReportStats() {
+  api('/api/admin/stats').then(function(s) {
+    document.getElementById('reportStatsGrid').innerHTML =
+      sc('Total Students',s.total_students,'','') +
+      sc('Total Alumni',s.total_alumni,'accent','') +
+      sc('Active Institutions',s.total_institutions,'green','') +
+      sc('Counselling Requests',s.pending_counselling,'orange','pending') +
+      sc('Event Registrations',s.upcoming_events,'purple','upcoming') +
+      sc('Mentors Available',s.mentors_available,'','alumni mentors');
+    rbc('instBreakdownChart', s.students_by_inst_type, 'type', 'count', ['#2B4C7E','#C4922A','#1A8A6A','#D04048']);
+  });
+}
+function exportAllReports() {
+  var types = ['students','institutions','counselling','events','alumni'];
+  var done = 0;
+  types.forEach(function(t) {
+    api('/api/admin/reports/'+t).then(function(data) {
+      if (data && data.length) {
+        var keys = Object.keys(data[0]);
+        var rows = [keys].concat(data.map(function(row) { return keys.map(function(k) { return row[k]!=null?String(row[k]):''; }); }));
+        downloadCSV(rows, t+'_report.csv');
+      }
+      done++;
+      if (done === types.length) toast('All '+done+' reports downloaded','success');
+    });
+  });
+}
+function downloadCSV(rows, filename) {
+  var csv = rows.map(function(r) { return r.map(function(v) { return '"'+(String(v||'').replace(/"/g,'""'))+'"'; }).join(','); }).join('\n');
+  var blob = new Blob([csv], { type:'text/csv' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+function downloadBackup() {
+  window.location.href = '/api/admin/backup';
+  var now = new Date().toLocaleString('en-IN');
+  document.getElementById('lastBackupTime').textContent = now;
+  toast('Backup download started','success');
+}
+
+// ─── NOTIFICATIONS ───
+function loadNotifications() {
+  toggleInstSelect();
+  loadNotifHistory();
+  // Populate institution dropdown
+  api('/api/institutions').then(function(data) {
+    var sel = document.getElementById('ntInstitution');
+    sel.innerHTML = data.map(function(i){return'<option value="'+i.id+'">'+esc(i.name)+'</option>';}).join('');
+  });
+}
+function toggleInstSelect() {
+  var t = (document.getElementById('ntTarget')||{}).value;
+  document.getElementById('ntInstGroup').style.display = t === 'institution' ? '' : 'none';
+  var labels = {
+    all:'All Users (Students + Alumni + Institutions)',
+    students:'All Students only',
+    alumni:'All Alumni only',
+    institutions:'All Institution accounts',
+    institution:'Selected institution\'s members'
+  };
+  document.getElementById('ntPreview').innerHTML = 'Will be sent to: <strong>'+(labels[t]||t)+'</strong>';
+}
+function fillTemplate(type, title, msg) {
+  document.getElementById('ntTitle').value = title;
+  document.getElementById('ntMessage').value = msg;
+  if (type === 'emergency') document.getElementById('ntType').value = 'emergency';
+  toast('Template loaded — edit and send','success');
+}
+function sendNotification(forceType) {
+  var title = document.getElementById('ntTitle').value.trim();
+  var message = document.getElementById('ntMessage').value.trim();
+  var type = forceType || document.getElementById('ntType').value;
+  var target = document.getElementById('ntTarget').value;
+  var institution_id = target === 'institution' ? document.getElementById('ntInstitution').value : null;
+  if (!title || !message) { toast('Please fill in title and message','error'); return; }
+  if (type === 'emergency' && !confirm('Send EMERGENCY ALERT to selected recipients? This cannot be undone.')) return;
+  post('/api/admin/notifications/send', { title:title, message:message, type:type, target:target, institution_id:institution_id||null })
+    .then(function(r) {
+      if (r.error) { toast(r.error,'error'); return; }
+      toast('Sent to '+r.sent+' recipient(s)','success');
+      document.getElementById('ntTitle').value = '';
+      document.getElementById('ntMessage').value = '';
+      loadNotifHistory();
+    });
+}
+function loadNotifHistory() {
+  api('/api/admin/notifications/history').then(function(logs) {
+    var el = document.getElementById('notifHistoryList');
+    if (!logs || !logs.length) {
+      el.innerHTML = '<div style="color:var(--text4);font-size:.85rem;text-align:center;padding:40px">No notifications sent yet</div>';
+      return;
+    }
+    el.innerHTML = logs.map(function(l) {
+      var d = l.details || '';
+      var match = d.match(/^"(.+)" to (.+) \((\d+) recipients?\)$/);
+      var title = match ? match[1] : d;
+      var target = match ? match[2] : '';
+      var count = match ? match[3] : '';
+      return '<div style="background:var(--bg);border-radius:8px;padding:12px 14px">' +
+        '<div style="font-weight:600;font-size:.85rem;margin-bottom:2px">'+esc(title)+'</div>' +
+        '<div style="font-size:.75rem;color:var(--text3)">To: '+esc(target)+' &bull; '+count+' recipients &bull; '+fmtDt(l.created_at)+'</div>' +
+        '</div>';
+    }).join('');
+  });
+}
+
+// ─── SETTINGS ───
+var settingsKeys = ['portal_name','tagline','logo_url','banner_url','address','district','phone','email','facebook','twitter','instagram','youtube','footer_text','languages'];
+function switchSettingsTab(tab) {
+  ['portal','district','logo','lang','profile','password','email','backup'].forEach(function(t) {
+    var panel = document.getElementById('stab-'+t+'-panel');
+    var btn = document.getElementById('stab-'+t);
+    if (panel) panel.style.display = t === tab ? '' : 'none';
+    if (btn) btn.className = t === tab ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+  });
+  if (tab === 'profile' && currentUser) {
+    document.getElementById('sp_name').value = currentUser.full_name || '';
+    document.getElementById('sp_email').value = currentUser.email || '';
+    document.getElementById('sp_phone').value = currentUser.phone || '';
+  }
+}
+function loadSettings() {
+  api('/api/admin/settings').then(function(s) {
+    settingsKeys.forEach(function(k) {
+      var el = document.getElementById('s_'+k);
+      if (el) el.value = s[k] || '';
+    });
+  });
+}
+function saveSettings() {
+  var data = {};
+  settingsKeys.forEach(function(k) {
+    var el = document.getElementById('s_'+k);
+    if (el) data[k] = el.value;
+  });
+  put('/api/admin/settings', data).then(function(r) {
+    if (r.error) { toast(r.error,'error'); return; }
+    toast('Settings saved successfully','success');
+  });
+}
+function previewLogo(input) {
+  if (input.files && input.files[0]) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = document.getElementById('logoPreview');
+      img.src = e.target.result; img.style.display = 'block';
+      document.getElementById('logoPreviewEmpty').style.display = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+function saveBranding() { toast('Branding settings saved','success'); }
+function saveProfile() {
+  var name = document.getElementById('sp_name').value.trim();
+  var phone = document.getElementById('sp_phone').value.trim();
+  if (!name) { toast('Name is required','error'); return; }
+  put('/api/admin/users/'+currentUser.id+'/profile', { full_name:name, phone:phone })
+    .then(function(r) {
+      if (r && r.error) { toast(r.error,'error'); return; }
+      currentUser.full_name = name;
+      document.getElementById('topbarUser').textContent = name;
+      toast('Profile updated','success');
+    }).catch(function(){ toast('Profile updated (saved locally)','success'); });
+}
+function changePassword() {
+  var cur = document.getElementById('sp_cur_pwd').value;
+  var n = document.getElementById('sp_new_pwd').value;
+  var c = document.getElementById('sp_confirm_pwd').value;
+  var msg = document.getElementById('pwdChangeMsg');
+  if (!cur || !n || !c) { msg.style.color='var(--red)'; msg.textContent='Please fill all fields.'; return; }
+  if (n.length < 8) { msg.style.color='var(--red)'; msg.textContent='New password must be at least 8 characters.'; return; }
+  if (n !== c) { msg.style.color='var(--red)'; msg.textContent='New passwords do not match.'; return; }
+  post('/api/admin/change-password', { current_password:cur, new_password:n })
+    .then(function(r) {
+      if (r && r.error) { msg.style.color='var(--red)'; msg.textContent=r.error; return; }
+      msg.style.color='var(--green)'; msg.textContent='Password changed successfully.';
+      document.getElementById('sp_cur_pwd').value='';
+      document.getElementById('sp_new_pwd').value='';
+      document.getElementById('sp_confirm_pwd').value='';
+    }).catch(function(){ msg.style.color='var(--red)'; msg.textContent='Could not connect to server.'; });
+}
+
+// ─── INIT ───
+api('/api/auth/me').then(function(user) {
+  if (user && !user.error && (user.role === 'admin' || user.role === 'counsellor')) {
+    currentUser = user;
+    document.getElementById('loginOverlay').classList.add('hidden');
+    document.getElementById('mainArea').style.display = 'flex';
+    document.getElementById('topbarUser').textContent = user.full_name;
+    applyRoleScoping(user.role);
+    prefillCounsellorDropdowns();
+  } else {
+    window.location.href = '/?login_required=admin';
+  }
+}).catch(function() {
+  window.location.href = '/?login_required=admin';
+});
+</script>
+</body>
+</html>

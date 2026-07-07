@@ -1,0 +1,12 @@
+# Dependencies
+backend/node_modules/
+
+# Runtime data — regenerated automatically, and may contain user data / secrets
+backend/.env
+backend/sessions/
+backend/uploads/
+backend/portal.db
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Student Dashboard — DYEDC Anantnag Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#2B4C7E;--primary-dk:#1B3A5C;--primary-lt:#EDF2F8;
+  --accent:#C4922A;--accent-lt:#FDF6E8;
+  --green:#1A8A6A;--green-lt:#E6F5F0;
+  --red:#D04048;--red-lt:#FCECED;
+  --orange:#E67E22;--orange-lt:#FEF5E7;
+  --purple:#2D6B7A;--purple-lt:#E7F1F2;
+  --bg:#F0F2F5;--white:#fff;
+  --border:#E2E8F0;
+  --text:#1E2D3D;--text2:#4A5568;--text3:#718096;--text4:#A0AEC0;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.1);
+  --radius:10px;
+}
+html{font-size:15px}
+body{font-family:'Open Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+/* ── GATE / LOGIN ── */
+.auth-loading{position:fixed;inset:0;background:linear-gradient(135deg,#1B3A5C,#2B4C7E,#3B5E9E);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:16px;color:#fff}
+.auth-loading.hidden{display:none}
+.auth-loading-spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SIDEBAR ── */
+.sidebar{width:260px;background:var(--primary-dk);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s;overflow-y:auto}
+.sidebar-header{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0}
+.sidebar-logo{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;color:#fff;margin-bottom:8px}
+.sidebar-header h2{font-size:.92rem;font-weight:700;letter-spacing:.01em}
+.sidebar-header small{font-size:.69rem;color:rgba(255,255,255,.45);display:block;margin-top:2px}
+.sidebar-nav{flex:1;padding:10px 0}
+.nav-section{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);padding:16px 20px 4px;font-weight:700}
+.sidebar-nav a{display:flex;align-items:center;gap:11px;padding:10px 20px;color:rgba(255,255,255,.68);font-size:.83rem;font-weight:500;cursor:pointer;transition:all .15s;text-decoration:none;border-left:3px solid transparent}
+.sidebar-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.sidebar-nav a.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--accent)}
+.sidebar-nav a svg{width:17px;height:17px;flex-shrink:0;opacity:.7}
+.sidebar-nav a.active svg{opacity:1}
+.sidebar-footer{padding:13px 20px;border-top:1px solid rgba(255,255,255,.1);font-size:.74rem;color:rgba(255,255,255,.45);flex-shrink:0;display:flex;flex-direction:column;gap:5px}
+.sidebar-footer a{color:var(--accent);cursor:pointer;text-decoration:none;font-size:.8rem}
+
+/* ── MAIN ── */
+.main{flex:1;margin-left:260px;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar h1{font-size:1.05rem;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.topbar-user{font-size:.8rem;color:var(--text2)}
+.user-avatar-top{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--primary-lt);display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--primary);vertical-align:middle;flex-shrink:0}
+.content{padding:22px;flex:1}
+.hamburger{display:none;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text)}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 16px;border:none;border-radius:8px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dk)}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{opacity:.88}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{opacity:.9}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{opacity:.9}
+.btn-warning{background:var(--orange);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-sm{padding:5px 11px;font-size:.74rem}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* ── PANELS ── */
+.panel{display:none}.panel.active{display:block}
+
+/* ── STAT CARDS ── */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);border-left:4px solid var(--primary)}
+.stat-card.green{border-left-color:var(--green)}
+.stat-card.orange{border-left-color:var(--orange)}
+.stat-card.red{border-left-color:var(--red)}
+.stat-card.purple{border-left-color:var(--purple)}
+.stat-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:4px}
+.stat-value{font-size:1.55rem;font-weight:700;line-height:1}
+.stat-sub{font-size:.67rem;color:var(--text4);margin-top:2px}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.card h3{font-size:.9rem;font-weight:700;margin-bottom:14px}
+.card-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* ── WELCOME ── */
+.welcome-banner{background:linear-gradient(135deg,var(--primary-dk),var(--primary));border-radius:var(--radius);padding:22px 24px;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:18px}
+.welcome-avatar{width:56px;height:56px;border-radius:50%;border:3px solid rgba(255,255,255,.4);object-fit:cover;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:#fff;flex-shrink:0}
+.welcome-text h2{font-size:1.1rem;font-weight:700;margin-bottom:3px}
+.welcome-text p{font-size:.8rem;color:rgba(255,255,255,.7)}
+.welcome-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;padding:5px 12px;border-radius:20px}
+
+/* ── FORM ── */
+.form-group{margin-bottom:13px}
+.form-group label{display:block;font-size:.75rem;font-weight:600;color:var(--text2);margin-bottom:4px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:.83rem;font-family:inherit;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
+.form-group input:disabled{background:var(--bg);color:var(--text3)}
+.form-group textarea{resize:vertical;min-height:75px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+
+/* ── TABLES ── */
+.table-wrap{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.table-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.table-header h3{font-size:.9rem;font-weight:700}
+table{width:100%;border-collapse:collapse;min-width:460px}
+th,td{padding:10px 14px;text-align:left;font-size:.8rem;border-bottom:1px solid var(--border)}
+th{font-weight:600;color:var(--text3);font-size:.69rem;text-transform:uppercase;letter-spacing:.07em;background:var(--bg);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover{background:rgba(43,76,126,.02)}
+.tbl-scroll{overflow-x:auto}
+.empty-row td{text-align:center;color:var(--text4);padding:26px;display:table-cell}
+.srch{padding:7px 11px;border:1px solid var(--border);border-radius:6px;font-size:.8rem;width:170px}
+.srch:focus{outline:none;border-color:var(--primary)}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.68rem;font-weight:600}
+.badge-blue{background:var(--primary-lt);color:var(--primary)}
+.badge-green{background:var(--green-lt);color:var(--green)}
+.badge-red{background:var(--red-lt);color:var(--red)}
+.badge-orange{background:var(--orange-lt);color:var(--orange)}
+.badge-gold{background:var(--accent-lt);color:var(--accent)}
+.badge-purple{background:var(--purple-lt);color:var(--purple)}
+
+/* ── PROFILE ── */
+.profile-avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;background:var(--primary-lt);border-radius:var(--radius);margin-bottom:16px}
+.profile-avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:var(--shadow-md);background:var(--primary-lt);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:var(--primary)}
+.profile-name{font-size:1rem;font-weight:700;color:var(--text)}
+.profile-role{font-size:.75rem;color:var(--text3)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;padding:0 0 0 0;margin-bottom:16px;background:#fff;border-radius:var(--radius) var(--radius) 0 0;box-shadow:var(--shadow);padding:4px 14px 0;overflow-x:auto}
+.tab{padding:10px 16px;font-size:.81rem;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;color:var(--text3);white-space:nowrap;transition:all .15s}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab:hover{color:var(--text)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── NOTICE DETAIL ── */
+.notice-item{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:10px;border-left:4px solid var(--border);cursor:pointer;transition:box-shadow .15s}
+.notice-item:hover{box-shadow:var(--shadow-md)}
+.notice-item.pinned{border-left-color:var(--accent)}
+.notice-item.urgent{border-left-color:var(--red)}
+.notice-item.high{border-left-color:var(--orange)}
+.notice-title{font-size:.88rem;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.notice-meta{font-size:.72rem;color:var(--text3)}
+
+/* ── EVENT CARD ── */
+.event-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+.event-date-box{background:var(--primary);color:#fff;border-radius:8px;padding:8px 10px;text-align:center;min-width:44px;flex-shrink:0}
+.event-date-box .day{font-size:1.15rem;font-weight:700;line-height:1}
+.event-date-box .mon{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
+.event-info{flex:1}
+.event-title{font-size:.88rem;font-weight:700}
+.event-meta{font-size:.73rem;color:var(--text3);margin-top:2px}
+
+/* ── COUNSELLING CARD ── */
+.appt-card{background:linear-gradient(135deg,var(--green),#16a085);border-radius:var(--radius);padding:18px 20px;color:#fff;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.appt-card h4{font-size:.9rem;font-weight:700;margin-bottom:4px}
+.appt-card p{font-size:.78rem;opacity:.85}
+.appt-card .appt-badge{background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600;white-space:nowrap}
+
+/* ── GALLERY ── */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:14px}
+.gal-thumb{border-radius:8px;overflow:hidden;background:var(--bg);aspect-ratio:1;position:relative;cursor:pointer}
+.gal-thumb img,.gal-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.gal-caption{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;padding:4px 8px;font-size:.69rem;line-height:1.3}
+.gal-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:32px;height:32px;background:rgba(255,255,255,.85);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;pointer-events:none}
+
+/* ── TALENT GRID ── */
+.talent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.talent-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.talent-card-body{padding:14px}
+.talent-title{font-size:.86rem;font-weight:700;margin-bottom:4px}
+.talent-meta{font-size:.72rem;color:var(--text3);margin-bottom:6px}
+.talent-desc{font-size:.78rem;color:var(--text2);line-height:1.5;margin-bottom:8px}
+.talent-foot{display:flex;justify-content:space-between;align-items:center}
+
+/* ── DOWNLOAD CARDS ── */
+.dl-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.dl-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.dl-icon.pdf{background:#FCECED;color:var(--red)}
+.dl-icon.notice{background:var(--primary-lt);color:var(--primary)}
+.dl-icon.form{background:var(--accent-lt);color:var(--accent)}
+.dl-info{flex:1}
+.dl-title{font-size:.85rem;font-weight:600}
+.dl-meta{font-size:.72rem;color:var(--text3);margin-top:2px}
+
+/* ── NOTIF ── */
+.notif-row{display:flex;gap:11px;align-items:flex-start;padding:12px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.notif-row:last-child{border-bottom:none}
+.notif-row:hover{background:rgba(43,76,126,.02)}
+.notif-row.unread{background:var(--primary-lt)}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px}
+.notif-row.read .notif-dot{opacity:0}
+.notif-title{font-size:.83rem;font-weight:700}
+.notif-msg{font-size:.78rem;color:var(--text2);margin-top:2px;line-height:1.4}
+.notif-date{font-size:.69rem;color:var(--text4);margin-top:3px}
+
+/* ── DISCUSSION ── */
+.reply-item{padding:10px 0;border-top:1px solid var(--border)}
+.reply-author{font-size:.8rem;font-weight:700;color:var(--text)}
+.reply-time{font-size:.69rem;color:var(--text4);margin-left:6px}
+.reply-content{font-size:.82rem;color:var(--text2);margin-top:3px;line-height:1.5}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:14px;width:560px;max-width:94vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.25)}
+.modal.wide{width:680px}
+.modal-head{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h3{font-size:.94rem;font-weight:700}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text3)}
+.modal-body{padding:20px}
+.modal-body .form-group{margin-bottom:12px}
+.modal-body .form-group label{display:block;font-size:.76rem;font-weight:600;color:var(--text2);margin-bottom:4px}
+.modal-body .form-group input,.modal-body .form-group select,.modal-body .form-group textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:7px;font-size:.83rem;font-family:inherit}
+.modal-body .frow2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:#fff}
+.notice-full-body{font-size:.85rem;color:var(--text2);line-height:1.7;white-space:pre-wrap;padding:4px 0}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--primary);color:#fff;padding:12px 20px;border-radius:10px;font-size:.82rem;box-shadow:var(--shadow-md);transform:translateY(100px);opacity:0;transition:all .3s;z-index:2000}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{background:var(--red)}
+.toast.success{background:var(--green)}
+
+/* ── INFO BOX ── */
+.info-box{background:var(--primary-lt);border:1px solid #BFD3EA;border-radius:8px;padding:11px 14px;font-size:.8rem;color:var(--primary);margin-bottom:14px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .card-row,.card-row3,.frow2,.frow3{grid-template-columns:1fr}
+  .hamburger{display:block !important}
+  .stat-row{grid-template-columns:1fr 1fr}
+  .gal-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="auth-loading" id="gateOverlay">
+  <div style="font-size:2.4rem">&#127979;</div>
+  <div class="auth-loading-spinner"></div>
+  <p>Verifying your session...</p>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">D</div>
+    <h2 id="sidebarName">Student Dashboard</h2>
+    <small>DYEDC Anantnag Portal</small>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <a class="active" onclick="showPanel('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a onclick="showPanel('profile',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      My Profile
+    </a>
+    <div class="nav-section">Services</div>
+    <a onclick="showPanel('notices',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Notices
+    </a>
+    <a onclick="showPanel('events',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Events
+    </a>
+    <a onclick="showPanel('counselling',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      Counselling
+    </a>
+    <div class="nav-section">Community</div>
+    <a onclick="showPanel('discussions',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Discussion Forum
+    </a>
+    <a onclick="showPanel('talents',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Talent Showcase
+    </a>
+    <a onclick="showPanel('gallery',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Gallery
+    </a>
+    <div class="nav-section">Resources</div>
+    <a onclick="showPanel('career',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+      Career Guidance
+    </a>
+    <a onclick="showPanel('downloads',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Downloads
+    </a>
+    <a onclick="showPanel('notifications',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Notifications
+      <span class="badge badge-red" id="unreadBadge" style="display:none;margin-left:auto"></span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/">&larr; Public Portal</a>
+    <a onclick="doLogout()">Logout</a>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main" id="mainArea" style="display:none">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:11px">
+      <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">&#9776;</button>
+      <h1 id="panelTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-user" id="topbarUser"></span>
+      <div class="user-avatar-top" id="topbarAvatar"></div>
+      <button class="btn btn-outline btn-sm" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ════════════════ DASHBOARD ════════════════ -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="welcome-banner" id="welcomeBanner">
+        <div class="welcome-avatar" id="welcomeAvatar"></div>
+        <div class="welcome-text">
+          <h2 id="welcomeMsg">Welcome back!</h2>
+          <p id="welcomeSub">DYEDC Anantnag Portal</p>
+        </div>
+        <div class="welcome-badge" id="welcomeRole">Student</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-label">Notices</div><div class="stat-value" id="dNotices">-</div><div class="stat-sub">latest updates</div></div>
+        <div class="stat-card green"><div class="stat-label">Upcoming Events</div><div class="stat-value" id="dEvents">-</div><div class="stat-sub">open for registration</div></div>
+        <div class="stat-card orange"><div class="stat-label">My Appointments</div><div class="stat-value" id="dAppts">-</div><div class="stat-sub">counselling requests</div></div>
+        <div class="stat-card purple"><div class="stat-label">Notifications</div><div class="stat-value" id="dNotifs">-</div><div class="stat-sub">unread</div></div>
+      </div>
+
+      <!-- Upcoming Appointment -->
+      <div id="upcomingApptDiv"></div>
+
+      <div class="card-row">
+        <!-- Latest Notices -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0">Latest Notices</h3>
+            <button class="btn btn-sm btn-outline" onclick="showPanel('notices',document.querySelector('.sidebar-nav a:nth-child(5)'))">View All</button>
+          </div>
+          <div id="dashNotices"><div style="color:var(--text4);font-size:.8rem">Loading...</div></div>
+        </div>
+        <!-- Upcoming Events -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0">Upcoming Events</h3>
+            <button class="btn btn-sm btn-outline" onclick="showPanel('events',null)">View All</button>
+          </div>
+          <div id="dashEvents"><div style="color:var(--text4);font-size:.8rem">Loading...</div></div>
+        </div>
+      </div>
+
+      <!-- Recent Notifications -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 style="margin:0">Recent Notifications</h3>
+          <button class="btn btn-sm btn-outline" onclick="showPanel('notifications',null)">View All</button>
+        </div>
+        <div id="dashNotifications"><div style="color:var(--text4);font-size:.8rem">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PROFILE ════════════════ -->
+    <div class="panel" id="panel-profile">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="profileAvatarEl"></div>
+        <div>
+          <div class="profile-name" id="profileNameEl"></div>
+          <div class="profile-role" id="profileRoleEl"></div>
+        </div>
+        <label class="btn btn-sm btn-outline" style="cursor:pointer;margin-top:4px">
+          Change Photo <input type="file" id="avatarFile" accept="image/*" onchange="uploadAvatar(event)" style="display:none">
+        </label>
+      </div>
+
+      <div class="card-row">
+        <div class="card">
+          <h3>Personal Information</h3>
+          <div class="form-group"><label>Full Name</label><input id="pfName" placeholder="Your full name"></div>
+          <div class="frow2">
+            <div class="form-group"><label>Phone</label><input type="tel" id="pfPhone" placeholder="+91 ..."></div>
+            <div class="form-group"><label>Gender</label>
+              <select id="pfGender"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+            </div>
+          </div>
+          <div class="frow2">
+            <div class="form-group"><label>Date of Birth</label><input type="date" id="pfDob"></div>
+            <div class="form-group"><label>Class / Year</label><input id="pfClass" placeholder="e.g. Class 12, 2nd Year"></div>
+          </div>
+          <div class="form-group"><label>Address</label><textarea id="pfAddress" rows="2" placeholder="Your home address"></textarea></div>
+          <div class="form-group"><label>Bio / About Me</label><textarea id="pfBio" rows="2" placeholder="A brief introduction..."></textarea></div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Institution & Academics</h3>
+            <div class="form-group"><label>Institution</label><input id="pfInstitution" disabled></div>
+            <div class="form-group"><label>Email</label><input id="pfEmail" disabled></div>
+            <div class="form-group"><label>Member Since</label><input id="pfJoined" disabled></div>
+          </div>
+          <div class="card">
+            <h3>Skills & Achievements</h3>
+            <div class="form-group">
+              <label>Skills</label>
+              <textarea id="pfSkills" rows="3" placeholder="e.g. Drawing, Cricket, Coding (comma separated)"></textarea>
+            </div>
+            <div id="pfAchievements" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+    </div>
+
+    <!-- ════════════════ NOTICES ════════════════ -->
+    <div class="panel" id="panel-notices">
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+        <input class="srch" id="noticeSrch" placeholder="Search notices..." oninput="filterNotices()" style="width:200px">
+        <select id="noticeCatFilter" onchange="filterNotices()" style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:.8rem">
+          <option value="">All Categories</option>
+          <option value="general">General</option>
+          <option value="academic">Academic</option>
+          <option value="event">Event</option>
+          <option value="examination">Examination</option>
+          <option value="scholarship">Scholarship</option>
+          <option value="holiday">Holiday</option>
+        </select>
+        <span id="noticeCount" style="font-size:.76rem;color:var(--text3);margin-left:auto"></span>
+      </div>
+      <div id="noticesList"></div>
+    </div>
+
+    <!-- ════════════════ EVENTS ════════════════ -->
+    <div class="panel" id="panel-events">
+      <div class="tabs" id="eventsTabs">
+        <div class="tab active" onclick="switchEvTab('upcoming',this)">Upcoming Events</div>
+        <div class="tab" onclick="switchEvTab('mine',this)">My Registrations</div>
+      </div>
+      <div class="tab-panel active" id="evTab-upcoming">
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <select id="evTypeFilter" onchange="loadUpcomingEvents()" style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:.8rem">
+            <option value="">All Types</option>
+            <option value="event">Event</option>
+            <option value="competition">Competition</option>
+            <option value="workshop">Workshop</option>
+            <option value="awareness">Awareness</option>
+            <option value="seminar">Seminar</option>
+          </select>
+        </div>
+        <div id="upcomingEventsList"></div>
+      </div>
+      <div class="tab-panel" id="evTab-mine">
+        <div class="table-wrap">
+          <div class="table-header"><h3>My Registered Events</h3></div>
+          <div class="tbl-scroll">
+            <table><thead><tr><th>Event</th><th>Type</th><th>Start Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="myEventsBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ COUNSELLING ════════════════ -->
+    <div class="panel" id="panel-counselling">
+      <div id="nextApptDiv"></div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>My Counselling Sessions</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('newCounsellingModal')">+ Book Appointment</button>
+        </div>
+        <div class="tabs" style="border-radius:0;box-shadow:none;border-bottom:1px solid var(--border);margin:0">
+          <div class="tab active" onclick="switchCrTab('all',this)">All Requests</div>
+          <div class="tab" onclick="switchCrTab('pending',this)">Pending</div>
+          <div class="tab" onclick="switchCrTab('scheduled',this)">Scheduled</div>
+          <div class="tab" onclick="switchCrTab('completed',this)">History</div>
+        </div>
+        <div class="tbl-scroll">
+          <table><thead><tr><th>Type</th><th>Description</th><th>Status</th><th>Counsellor</th><th>Preferred Date</th><th>Requested</th><th>Action</th></tr></thead>
+          <tbody id="counsellingBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ DISCUSSIONS ════════════════ -->
+    <div class="panel" id="panel-discussions">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Discussion Forum</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input class="srch" id="discSrch" placeholder="Search..." oninput="filterDiscussions()">
+            <select id="discCatFilter" onchange="filterDiscussions()" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.8rem">
+              <option value="">All Topics</option>
+              <option value="general">General</option>
+              <option value="academic">Academic</option>
+              <option value="career">Career</option>
+              <option value="mental_health">Mental Health</option>
+              <option value="exams">Exams</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="openModal('newDiscussionModal')">+ Ask Question</button>
+          </div>
+        </div>
+        <div class="tbl-scroll">
+          <table><thead><tr><th>Title</th><th>Topic</th><th>By</th><th>Replies</th><th>Views</th><th>Date</th><th></th></tr></thead>
+          <tbody id="discussionsBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ TALENTS ════════════════ -->
+    <div class="panel" id="panel-talents">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <h2 style="font-size:1rem;font-weight:700">Talent Showcase</h2>
+        <button class="btn btn-primary" onclick="openModal('newTalentModal')">+ Share Achievement</button>
+      </div>
+      <div class="tabs" style="box-shadow:var(--shadow)">
+        <div class="tab active" onclick="switchTalentTab('all',this)">All Talents</div>
+        <div class="tab" onclick="switchTalentTab('mine',this)">My Submissions</div>
+      </div>
+      <div class="tab-panel active" id="talentTab-all">
+        <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap">
+          <select id="talentCatFilter" onchange="loadTalents()" style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:.8rem">
+            <option value="">All Categories</option>
+            <option value="art">Art</option>
+            <option value="music">Music</option>
+            <option value="science">Science</option>
+            <option value="sports">Sports</option>
+            <option value="literature">Literature</option>
+            <option value="technology">Technology</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="talent-grid" id="talentsGrid"></div>
+      </div>
+      <div class="tab-panel" id="talentTab-mine">
+        <div class="talent-grid" id="myTalentsGrid" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- ════════════════ GALLERY ════════════════ -->
+    <div class="panel" id="panel-gallery">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <h2 style="font-size:1rem;font-weight:700">Community Gallery</h2>
+        <button class="btn btn-primary" onclick="openModal('uploadGalleryModal')">+ Upload</button>
+      </div>
+      <div class="tabs" style="box-shadow:var(--shadow)">
+        <div class="tab active" onclick="switchGalTab('image',this)">Photos</div>
+        <div class="tab" onclick="switchGalTab('video',this)">Videos</div>
+      </div>
+      <div class="tab-panel active" id="galTab-image">
+        <div style="display:flex;gap:8px;padding:12px 0;flex-wrap:wrap">
+          <select id="galCatFilterImg" onchange="loadGallery('image')" style="padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.8rem">
+            <option value="">All Categories</option>
+            <option value="events">Events</option>
+            <option value="sports">Sports</option>
+            <option value="culture">Cultural</option>
+            <option value="academics">Academics</option>
+            <option value="centre">The Centre</option>
+          </select>
+        </div>
+        <div class="table-wrap" style="overflow:visible">
+          <div class="gal-grid" id="galGridImages"></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="galTab-video">
+        <div class="table-wrap" style="overflow:visible;margin-top:14px">
+          <div class="gal-grid" id="galGridVideos"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ CAREER GUIDANCE ════════════════ -->
+    <div class="panel" id="panel-career">
+      <div class="tabs" style="box-shadow:var(--shadow)">
+        <div class="tab active" onclick="switchCareerTab('articles',this)">Career Articles</div>
+        <div class="tab" onclick="switchCareerTab('scholarship',this)">Scholarships</div>
+        <div class="tab" onclick="switchCareerTab('govt_jobs',this)">Govt Jobs</div>
+        <div class="tab" onclick="switchCareerTab('skill_dev',this)">Skill Development</div>
+        <div class="tab" onclick="switchCareerTab('sessions',this)">Guidance Sessions</div>
+      </div>
+      <div class="tab-panel active" id="carTab-articles">
+        <div class="table-wrap" style="margin-top:14px">
+          <div class="table-header"><h3>Career Articles</h3></div>
+          <div class="tbl-scroll">
+            <table><thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Date</th></tr></thead>
+            <tbody id="carArticles"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="carTab-scholarship">
+        <div class="table-wrap" style="margin-top:14px">
+          <div class="table-header"><h3>Scholarship Information</h3></div>
+          <div class="tbl-scroll">
+            <table><thead><tr><th>Title</th><th>Description</th><th>Type</th><th>Date</th></tr></thead>
+            <tbody id="carScholarship"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="carTab-govt_jobs">
+        <div class="table-wrap" style="margin-top:14px">
+          <div class="table-header"><h3>Government Jobs</h3></div>
+          <div class="tbl-scroll">
+            <table><thead><tr><th>Title</th><th>Description</th><th>Type</th><th>Date</th></tr></thead>
+            <tbody id="carGovtJobs"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="carTab-skill_dev">
+        <div class="table-wrap" style="margin-top:14px">
+          <div class="table-header"><h3>Skill Development</h3></div>
+          <div class="tbl-scroll">
+            <table><thead><tr><th>Title</th><th>Description</th><th>Type</th><th>Date</th></tr></thead>
+            <tbody id="carSkillDev"></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="carTab-sessions">
+        <div class="table-wrap" style="margin-top:14px">
+          <div class="table-header"><h3>Career Guidance Sessions</h3></div>
+          <div class="tbl-scroll">
+            <table><thead><tr><th>Title</th><th>Speaker</th><th>Date</th><th>Venue</th></tr></thead>
+            <tbody id="carSessions"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ DOWNLOADS ════════════════ -->
+    <div class="panel" id="panel-downloads">
+      <div class="tabs" style="box-shadow:var(--shadow)">
+        <div class="tab active" onclick="switchDlTab('notices',this)">Notices</div>
+        <div class="tab" onclick="switchDlTab('forms',this)">Forms</div>
+        <div class="tab" onclick="switchDlTab('pdfs',this)">PDF Resources</div>
+      </div>
+      <div class="tab-panel active" id="dlTab-notices" style="margin-top:14px">
+        <div class="info-box">Important and pinned notices are listed below. Click Download to save as text.</div>
+        <div id="dlNoticesList"></div>
+      </div>
+      <div class="tab-panel" id="dlTab-forms" style="margin-top:14px">
+        <div class="info-box">Common forms related to DYEDC Anantnag services. Contact the centre to obtain physical copies.</div>
+        <div id="formsStaticList">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+      <div class="tab-panel" id="dlTab-pdfs" style="margin-top:14px">
+        <div class="info-box">PDF and linked resources available from Career Guidance section.</div>
+        <div id="dlPdfList"></div>
+      </div>
+    </div>
+
+    <!-- ════════════════ NOTIFICATIONS ════════════════ -->
+    <div class="panel" id="panel-notifications">
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Notifications</h3>
+          <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark All Read</button>
+        </div>
+        <div id="notifList"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- Notice Detail -->
+<div class="modal-overlay" id="noticeDetailModal">
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="ndmTitle">Notice</h3><button class="modal-close" onclick="closeModal('noticeDetailModal')">&times;</button></div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="ndmMeta"></div>
+      <div class="notice-full-body" id="ndmBody"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('noticeDetailModal')">Close</button><button class="btn btn-primary" onclick="downloadNoticeText()">Download as Text</button></div>
+  </div>
+</div>
+
+<!-- New Counselling -->
+<div class="modal-overlay" id="newCounsellingModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Book Appointment</h3><button class="modal-close" onclick="closeModal('newCounsellingModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="info-box">All sessions are free and completely confidential.</div>
+      <div class="form-group"><label>Type of Support *</label>
+        <select id="ncType">
+          <option value="stress">Stress Management</option>
+          <option value="mental_health">Psychological Counselling</option>
+          <option value="career">Career &amp; Aptitude Guidance</option>
+          <option value="academic">Educational Guidance</option>
+          <option value="personal">Family / Personal</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Describe your concern (optional)</label><textarea id="ncDesc" rows="3" placeholder="Helps the counsellor prepare for your session..."></textarea></div>
+      <div class="frow2">
+        <div class="form-group"><label>Preferred Date</label><input type="date" id="ncDate"></div>
+        <div class="form-group"><label>Preferred Time</label><input type="text" id="ncTime" placeholder="e.g. 10:00 AM"></div>
+      </div>
+      <div class="form-group">
+        <label>Preferred Language</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;font-weight:400"><input type="radio" name="nc-lang-pref" value="Kashmiri"> Kashmiri</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;font-weight:400"><input type="radio" name="nc-lang-pref" value="Urdu"> Urdu</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;font-weight:400"><input type="radio" name="nc-lang-pref" value="Hindi"> Hindi</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;font-weight:400"><input type="radio" name="nc-lang-pref" value="English"> English</label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('newCounsellingModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitCounselling()">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Discussion -->
+<div class="modal-overlay" id="newDiscussionModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Ask a Question / Start Discussion</h3><button class="modal-close" onclick="closeModal('newDiscussionModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title / Question *</label><input type="text" id="ndTitle" placeholder="What would you like to discuss?"></div>
+      <div class="form-group"><label>Topic</label>
+        <select id="ndCategory"><option value="general">General</option><option value="academic">Academic</option><option value="career">Career</option><option value="mental_health">Mental Health</option><option value="exams">Exams</option></select>
+      </div>
+      <div class="form-group"><label>Details *</label><textarea id="ndContent" rows="4" placeholder="Provide more context or elaborate on your question..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('newDiscussionModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitDiscussion()">Post Discussion</button>
+    </div>
+  </div>
+</div>
+
+<!-- Discussion Detail -->
+<div class="modal-overlay" id="discussionDetailModal">
+  <div class="modal wide">
+    <div class="modal-head"><h3 id="ddTitle">Discussion</h3><button class="modal-close" onclick="closeModal('discussionDetailModal')">&times;</button></div>
+    <div class="modal-body">
+      <div style="font-size:.74rem;color:var(--text4);margin-bottom:8px" id="ddMeta"></div>
+      <p style="font-size:.85rem;color:var(--text2);line-height:1.65;border-bottom:1px solid var(--border);padding-bottom:12px" id="ddContent"></p>
+      <div id="ddReplies" style="margin-top:12px"></div>
+      <div class="form-group" style="margin-top:14px"><label>Your Reply</label><textarea id="ddReplyInput" rows="3" placeholder="Write your reply..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('discussionDetailModal')">Close</button>
+      <button class="btn btn-primary" onclick="submitReply()">Post Reply</button>
+    </div>
+  </div>
+</div>
+
+<!-- Submit Talent -->
+<div class="modal-overlay" id="newTalentModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Share Achievement / Talent</h3><button class="modal-close" onclick="closeModal('newTalentModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Title *</label><input type="text" id="ntTitle" placeholder="e.g. District-level Science Award 2025"></div>
+      <div class="frow2">
+        <div class="form-group"><label>Category</label>
+          <select id="ntCategory">
+            <option value="art">Art / Painting</option>
+            <option value="music">Music / Dance</option>
+            <option value="science">Science / Technology</option>
+            <option value="sports">Sports / Athletics</option>
+            <option value="literature">Literature / Writing</option>
+            <option value="technology">IT / Coding</option>
+            <option value="other">Other Achievement</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Type</label>
+          <select id="ntType">
+            <option value="achievement">Achievement / Award</option>
+            <option value="project">Project / Research</option>
+            <option value="certificate">Certificate</option>
+            <option value="talent">General Talent</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Description *</label><textarea id="ntDesc" rows="3" placeholder="Describe your achievement or project in detail..."></textarea></div>
+      <div class="frow2">
+        <div class="form-group"><label>Achievement Date</label><input type="date" id="ntDate"></div>
+        <div class="form-group"><label>Media / Link (optional)</label><input type="text" id="ntMedia" placeholder="https://... (photo, video, project link)"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('newTalentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitTalent()">Submit for Approval</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gallery Upload -->
+<div class="modal-overlay" id="uploadGalleryModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Upload to Gallery</h3><button class="modal-close" onclick="closeModal('uploadGalleryModal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="info-box">Uploads will appear after admin approval.</div>
+      <div class="form-group"><label>Title</label><input type="text" id="ugTitle" placeholder="Caption for this photo/video"></div>
+      <div class="frow2">
+        <div class="form-group"><label>Category</label>
+          <select id="ugCategory"><option value="general">General</option><option value="events">Events</option><option value="sports">Sports</option><option value="culture">Cultural</option><option value="academics">Academics</option><option value="centre">The Centre</option></select>
+        </div>
+        <div class="form-group"><label>Type</label>
+          <select id="ugType"><option value="gallery">Photo (Image)</option><option value="videos">Video</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>File (max 10 MB)</label><input type="file" id="ugFile" accept="image/*,video/*"></div>
+      <div id="ugError" style="color:var(--red);font-size:.76rem;margin-top:4px"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('uploadGalleryModal')">Cancel</button>
+      <button class="btn btn-primary" id="ugSubmitBtn" onclick="submitGalleryUpload()">Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox -->
+<div class="modal-overlay" id="lightboxModal" onclick="closeModal('lightboxModal')">
+  <div style="max-width:90vw;max-height:88vh;position:relative">
+    <img id="lightboxImg" src="" style="max-width:90vw;max-height:85vh;border-radius:10px;display:block">
+    <div id="lightboxCaption" style="color:#fff;text-align:center;font-size:.82rem;margin-top:8px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API = '';
+var currentUser = null;
+var currentDiscussionId = null;
+var currentNotice = null;
+var allNotices = [];
+var allDiscussions = [];
+var allCounselling = [];
+var crFilter = 'all';
+
+function api(url, opts) {
+  return fetch(API + url, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...opts }).then(function(r) { return r.json(); });
+}
+function post(url, data) { return api(url, { method: 'POST', body: JSON.stringify(data) }); }
+function put(url, data) { return api(url, { method: 'PUT', body: JSON.stringify(data) }); }
+function del(url) { return api(url, { method: 'DELETE' }); }
+
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + (type || '');
+  setTimeout(function() { t.className = 'toast'; }, 3200);
+}
+function fmtDate(d) { if (!d) return '-'; return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function fmtMonth(d) { if (!d) return ''; return new Date(d).toLocaleDateString('en-IN', { month: 'short' }); }
+function fmtDay(d) { if (!d) return ''; return new Date(d).getDate(); }
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function doLogout() { post('/api/auth/logout', {}).then(function() { location.href = '/'; }); }
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.sidebar-nav a').forEach(function(a) { a.classList.remove('active'); });
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  var titles = { dashboard:'Dashboard', profile:'My Profile', notices:'Notices & Announcements', events:'Events', counselling:'Counselling', discussions:'Discussion Forum', talents:'Talent Showcase', gallery:'Gallery', career:'Career Guidance', downloads:'Downloads', notifications:'Notifications' };
+  document.getElementById('panelTitle').textContent = titles[id] || id;
+  document.getElementById('sidebar').classList.remove('open');
+  var loaders = { dashboard:loadDashboard, profile:loadProfile, notices:loadNotices, events:loadEvents, counselling:loadCounselling, discussions:loadDiscussions, talents:loadTalents, gallery:function(){loadGallery('image');}, career:loadCareer, downloads:loadDownloads, notifications:loadNotifications };
+  if (loaders[id]) loaders[id]();
+}
+
+// ──────────────── DASHBOARD ────────────────
+function loadDashboard() {
+  // Welcome banner
+  setWelcome(currentUser);
+  // Stats
+  api('/api/notices').then(function(n) {
+    document.getElementById('dNotices').textContent = (n||[]).length;
+    renderDashNotices(n || []);
+  });
+  api('/api/events?upcoming=1').then(function(e) {
+    document.getElementById('dEvents').textContent = (e||[]).length;
+    renderDashEvents(e || []);
+  });
+  api('/api/counselling').then(function(c) {
+    document.getElementById('dAppts').textContent = (c||[]).length;
+    renderUpcomingAppt(c || [], 'upcomingApptDiv');
+  });
+  api('/api/notifications').then(function(d) {
+    var u = d.unread || 0;
+    document.getElementById('dNotifs').textContent = u;
+    updateUnreadBadge(u);
+    renderDashNotifs(d.notifications || []);
+  });
+}
+
+function setWelcome(user) {
+  if (!user) return;
+  document.getElementById('welcomeMsg').textContent = 'Welcome back, ' + user.full_name.split(' ')[0] + '!';
+  document.getElementById('welcomeSub').textContent = (user.institution ? user.institution.name + ' · ' : '') + 'DYEDC Anantnag Portal';
+  document.getElementById('welcomeRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+  setAvatarEl('welcomeAvatar', user);
+  setAvatarEl('topbarAvatar', user);
+}
+
+function setAvatarEl(id, user) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (user.avatar) {
+    if (el.tagName === 'DIV') {
+      el.innerHTML = '<img src="' + user.avatar + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.textContent=\'' + user.full_name.charAt(0) + '\'">';
+    } else {
+      el.src = user.avatar;
+    }
+  } else {
+    el.textContent = user.full_name.charAt(0).toUpperCase();
+  }
+}
+
+function renderDashNotices(list) {
+  document.getElementById('dashNotices').innerHTML = list.slice(0, 4).map(function(n) {
+    return '<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)">' +
+      '<div style="width:6px;height:6px;border-radius:50%;background:' + (n.priority==='urgent'?'var(--red)':n.priority==='high'?'var(--orange)':'var(--primary)') + ';flex-shrink:0;margin-top:7px"></div>' +
+      '<div><div style="font-size:.83rem;font-weight:600">' + esc(n.title) + '</div><div style="font-size:.71rem;color:var(--text3)">' + fmtDate(n.created_at) + ' · ' + esc(n.category) + '</div></div></div>';
+  }).join('') || '<div style="color:var(--text4);font-size:.8rem">No notices</div>';
+}
+
+function renderDashEvents(list) {
+  document.getElementById('dashEvents').innerHTML = list.slice(0, 3).map(function(e) {
+    return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">' +
+      '<div class="event-date-box"><div class="day">' + fmtDay(e.start_date) + '</div><div class="mon">' + fmtMonth(e.start_date) + '</div></div>' +
+      '<div><div style="font-size:.83rem;font-weight:600">' + esc(e.title) + '</div><div style="font-size:.71rem;color:var(--text3)">' + esc(e.venue||'Online') + '</div></div></div>';
+  }).join('') || '<div style="color:var(--text4);font-size:.8rem">No upcoming events</div>';
+}
+
+function renderDashNotifs(list) {
+  document.getElementById('dashNotifications').innerHTML = list.slice(0, 4).map(function(n) {
+    return '<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);align-items:flex-start">' +
+      '<div style="width:7px;height:7px;border-radius:50%;background:' + (n.is_read?'var(--text4)':'var(--accent)') + ';flex-shrink:0;margin-top:6px"></div>' +
+      '<div><div style="font-size:.82rem;font-weight:600">' + esc(n.title) + '</div><div style="font-size:.73rem;color:var(--text3)">' + esc(n.message) + '</div></div></div>';
+  }).join('') || '<div style="color:var(--text4);font-size:.8rem">No notifications</div>';
+}
+
+function renderUpcomingAppt(list, divId) {
+  var next = list.find(function(c) { return c.status === 'scheduled' || c.status === 'approved'; });
+  var el = document.getElementById(divId);
+  if (!next) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="appt-card"><div><h4>Upcoming Appointment</h4><p>' + esc(next.request_type) + ' · ' + (next.counsellor_name ? 'with ' + esc(next.counsellor_name) : 'Counsellor TBD') + '</p></div><span class="appt-badge">' + fmtDate(next.preferred_date) + '</span></div>';
+}
+
+// ──────────────── PROFILE ────────────────
+function loadProfile() {
+  api('/api/auth/me').then(function(user) {
+    if (user.error) return;
+    currentUser = user;
+    document.getElementById('pfName').value = user.full_name || '';
+    document.getElementById('pfPhone').value = user.phone || '';
+    document.getElementById('pfGender').value = user.gender || '';
+    document.getElementById('pfDob').value = user.dob ? user.dob.split('T')[0] : '';
+    document.getElementById('pfClass').value = user.class_info || '';
+    document.getElementById('pfAddress').value = user.address || '';
+    document.getElementById('pfBio').value = user.bio || '';
+    document.getElementById('pfSkills').value = user.skills || '';
+    document.getElementById('pfInstitution').value = user.institution ? user.institution.name : 'Not linked';
+    document.getElementById('pfEmail').value = user.email || '';
+    document.getElementById('pfJoined').value = fmtDate(user.created_at);
+    document.getElementById('profileNameEl').textContent = user.full_name;
+    document.getElementById('profileRoleEl').textContent = (user.role || 'Student') + (user.institution ? ' · ' + user.institution.name : '');
+
+    var pav = document.getElementById('profileAvatarEl');
+    if (user.avatar) {
+      pav.innerHTML = '<img src="' + user.avatar + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.textContent=\'' + user.full_name.charAt(0) + '\'">';
+    } else {
+      pav.textContent = user.full_name.charAt(0).toUpperCase();
+    }
+
+    // Show submitted talents as achievements
+    api('/api/talents?my=1').then(function(talents) {
+      if (!(talents||[]).length) { document.getElementById('pfAchievements').innerHTML = ''; return; }
+      document.getElementById('pfAchievements').innerHTML = '<div style="font-size:.75rem;font-weight:600;color:var(--text2);margin-bottom:6px">My Submitted Achievements</div>' +
+        (talents||[]).map(function(t) {
+          return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.78rem">' +
+            '<span class="badge ' + (t.is_approved?'badge-green':'badge-orange') + '">' + (t.is_approved?'Approved':'Pending') + '</span>' +
+            esc(t.title) + '</div>';
+        }).join('');
+    }).catch(function(){});
+  });
+}
+
+function saveProfile() {
+  put('/api/auth/profile', {
+    full_name: document.getElementById('pfName').value,
+    phone: document.getElementById('pfPhone').value || null,
+    gender: document.getElementById('pfGender').value || null,
+    dob: document.getElementById('pfDob').value || null,
+    class_info: document.getElementById('pfClass').value || null,
+    address: document.getElementById('pfAddress').value || null,
+    bio: document.getElementById('pfBio').value || null,
+    skills: document.getElementById('pfSkills').value || null
+  }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Profile saved successfully', 'success');
+    currentUser.full_name = document.getElementById('pfName').value;
+    document.getElementById('topbarUser').textContent = currentUser.full_name;
+    document.getElementById('profileNameEl').textContent = currentUser.full_name;
+  });
+}
+
+function uploadAvatar(e) {
+  var file = e.target.files[0]; if (!file) return;
+  var fd = new FormData(); fd.append('avatar', file);
+  fetch('/api/auth/avatar', { method: 'PUT', credentials: 'include', body: fd })
+    .then(function(r) { return r.json(); }).then(function(r) {
+      if (r.error) { toast(r.error, 'error'); return; }
+      toast('Photo updated', 'success');
+      currentUser.avatar = r.path;
+      setAvatarEl('topbarAvatar', currentUser);
+      setAvatarEl('welcomeAvatar', currentUser);
+      var pav = document.getElementById('profileAvatarEl');
+      pav.innerHTML = '<img src="' + r.path + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+    });
+}
+
+// ──────────────── NOTICES ────────────────
+function loadNotices() {
+  api('/api/notices').then(function(list) {
+    allNotices = list || [];
+    renderNotices(allNotices);
+    document.getElementById('noticeCount').textContent = allNotices.length + ' notices';
+  });
+}
+
+function filterNotices() {
+  var q = document.getElementById('noticeSrch').value.toLowerCase();
+  var cat = document.getElementById('noticeCatFilter').value;
+  var filtered = allNotices.filter(function(n) {
+    return (!q || n.title.toLowerCase().includes(q) || (n.content||'').toLowerCase().includes(q)) &&
+           (!cat || n.category === cat);
+  });
+  renderNotices(filtered);
+  document.getElementById('noticeCount').textContent = filtered.length + ' notices';
+}
+
+function renderNotices(list) {
+  var pb = { urgent:'badge-red', high:'badge-orange', normal:'badge-blue', low:'badge-green' };
+  document.getElementById('noticesList').innerHTML = list.map(function(n) {
+    return '<div class="notice-item ' + (n.is_pinned?'pinned':'') + ' ' + (n.priority==='urgent'||n.priority==='high'?n.priority:'') + '" onclick="openNotice(' + n.id + ')">' +
+      '<div class="notice-title">' + esc(n.title) + (n.is_pinned?'<span class="badge badge-gold" style="font-size:.65rem">Pinned</span>':'') + '<span class="badge ' + (pb[n.priority]||'badge-blue') + '">' + n.priority + '</span></div>' +
+      '<div class="notice-meta">' + fmtDate(n.created_at) + ' &nbsp;·&nbsp; <span class="badge badge-blue" style="font-size:.65rem">' + esc(n.category) + '</span> &nbsp;·&nbsp; ' + esc(n.institution_name||n.author_name||'DYEDC') + '</div>' +
+      '</div>';
+  }).join('') || '<div style="text-align:center;padding:30px;color:var(--text4)">No notices found</div>';
+}
+
+function openNotice(id) {
+  currentNotice = allNotices.find(function(n) { return n.id === id; });
+  if (!currentNotice) return;
+  document.getElementById('ndmTitle').textContent = currentNotice.title;
+  var pb = { urgent:'badge-red', high:'badge-orange', normal:'badge-blue', low:'badge-green' };
+  document.getElementById('ndmMeta').innerHTML = '<span class="badge badge-blue">' + esc(currentNotice.category) + '</span> <span class="badge ' + (pb[currentNotice.priority]||'badge-blue') + '">' + currentNotice.priority + '</span>' + (currentNotice.is_pinned ? ' <span class="badge badge-gold">Pinned</span>' : '') + '<span style="font-size:.76rem;color:var(--text3);margin-left:auto">' + fmtDate(currentNotice.created_at) + ' by ' + esc(currentNotice.institution_name||currentNotice.author_name||'DYEDC') + '</span>';
+  document.getElementById('ndmBody').textContent = currentNotice.content;
+  openModal('noticeDetailModal');
+}
+
+function downloadNoticeText() {
+  if (!currentNotice) return;
+  var text = 'NOTICE\n\n' + currentNotice.title + '\n' + Array(currentNotice.title.length + 1).join('-') + '\n\nDate: ' + fmtDate(currentNotice.created_at) + '\nCategory: ' + currentNotice.category + '\nPriority: ' + currentNotice.priority + '\n\n' + currentNotice.content;
+  var blob = new Blob([text], { type: 'text/plain' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'notice_' + currentNotice.id + '.txt'; a.click();
+}
+
+// ──────────────── EVENTS ────────────────
+var activeEvTab = 'upcoming';
+function switchEvTab(tab, el) {
+  activeEvTab = tab;
+  document.querySelectorAll('#eventsTabs .tab').forEach(function(t){ t.classList.remove('active'); });
+  el.classList.add('active');
+  document.querySelectorAll('.tab-panel[id^="evTab-"]').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('evTab-' + tab).classList.add('active');
+  if (tab === 'upcoming') loadUpcomingEvents();
+  else loadMyRegistrations();
+}
+
+function loadEvents() { loadUpcomingEvents(); }
+
+function loadUpcomingEvents() {
+  var type = document.getElementById('evTypeFilter').value;
+  var url = '/api/events?upcoming=1' + (type ? '&type=' + type : '');
+  api(url).then(function(list) {
+    var tb = { competition:'badge-gold', workshop:'badge-green', awareness:'badge-orange', seminar:'badge-blue', event:'badge-blue' };
+    document.getElementById('upcomingEventsList').innerHTML = (list||[]).map(function(e) {
+      var full = e.max_participants && e.registrations >= e.max_participants;
+      return '<div class="event-card">' +
+        '<div class="event-date-box"><div class="day">' + fmtDay(e.start_date) + '</div><div class="mon">' + fmtMonth(e.start_date) + '</div></div>' +
+        '<div class="event-info">' +
+          '<div class="event-title">' + esc(e.title) + '</div>' +
+          '<div class="event-meta">' + esc(e.venue||'Online / TBD') + ' &nbsp;·&nbsp; <span class="badge ' + (tb[e.event_type]||'badge-blue') + '">' + e.event_type + '</span>' + (e.institution_name ? ' &nbsp;·&nbsp; ' + esc(e.institution_name) : '') + '</div>' +
+          '<div class="event-meta" style="margin-top:2px">' + e.registrations + (e.max_participants?'/'+e.max_participants:'') + ' registered' + (e.registration_deadline?' &nbsp;·&nbsp; Deadline: '+fmtDate(e.registration_deadline):'') + '</div>' +
+        '</div>' +
+        '<button class="btn btn-sm ' + (full?'btn-outline':'btn-primary') + '" ' + (full?'disabled':'onclick="registerEvent('+e.id+')"') + '>' + (full?'Full':'Register') + '</button>' +
+        '</div>';
+    }).join('') || '<div style="text-align:center;padding:30px;color:var(--text4)">No upcoming events</div>';
+  });
+}
+
+function loadMyRegistrations() {
+  api('/api/events/my-registrations').then(function(list) {
+    if (list && list.error) {
+      // endpoint may not exist; show from all events filtered by reg
+      document.getElementById('myEventsBody').innerHTML = '<tr><td colspan="5" class="empty-row">Could not load. Try refreshing.</td></tr>';
+      return;
+    }
+    var sb = { registered:'badge-blue', attended:'badge-green', cancelled:'badge-red' };
+    document.getElementById('myEventsBody').innerHTML = (list||[]).map(function(r) {
+      return '<tr><td><strong>' + esc(r.title||r.event_title||'Event') + '</strong></td><td><span class="badge badge-blue">' + (r.event_type||'-') + '</span></td><td>' + fmtDate(r.start_date) + '</td><td><span class="badge ' + (sb[r.status]||'badge-blue') + '">' + (r.status||'registered') + '</span></td><td>' + (r.status === 'registered' ? '<button class="btn btn-sm btn-danger" onclick="cancelEvent('+r.event_id+')">Cancel</button>' : '-') + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="empty-row">No registered events</td></tr>';
+  }).catch(function() {
+    document.getElementById('myEventsBody').innerHTML = '<tr><td colspan="5" class="empty-row">No registered events</td></tr>';
+  });
+}
+
+function registerEvent(id) {
+  post('/api/events/' + id + '/register', {}).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Registered successfully!', 'success');
+    loadUpcomingEvents();
+  });
+}
+function cancelEvent(id) {
+  if (!confirm('Cancel your registration for this event?')) return;
+  del('/api/events/' + id + '/register').then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Registration cancelled', 'success');
+    loadMyRegistrations();
+    loadUpcomingEvents();
+  });
+}
+
+// ──────────────── COUNSELLING ────────────────
+function loadCounselling() {
+  api('/api/counselling').then(function(list) {
+    allCounselling = list || [];
+    renderUpcomingAppt(allCounselling, 'nextApptDiv');
+    renderCounselling();
+  });
+}
+
+function switchCrTab(filter, el) {
+  crFilter = filter;
+  document.querySelectorAll('#panel-counselling .tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  renderCounselling();
+}
+
+function renderCounselling() {
+  var filtered = crFilter === 'all' ? allCounselling : allCounselling.filter(function(c){ return c.status === crFilter; });
+  var sb = { pending:'badge-orange', approved:'badge-blue', scheduled:'badge-gold', completed:'badge-green', cancelled:'badge-red' };
+  document.getElementById('counsellingBody').innerHTML = filtered.map(function(c) {
+    var canCancel = c.status === 'pending';
+    return '<tr><td><span class="badge badge-blue">' + esc(c.request_type) + '</span></td>' +
+      '<td style="max-width:200px;font-size:.78rem">' + esc((c.description||'-').substring(0,80)) + '</td>' +
+      '<td><span class="badge ' + (sb[c.status]||'') + '">' + c.status + '</span></td>' +
+      '<td>' + esc(c.counsellor_name||'Unassigned') + '</td>' +
+      '<td>' + fmtDate(c.preferred_date) + '</td>' +
+      '<td>' + fmtDate(c.created_at) + '</td>' +
+      '<td>' + (canCancel ? '<button class="btn btn-sm btn-danger" onclick="cancelCounselling('+c.id+')">Cancel</button>' : '-') + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="empty-row">No ' + (crFilter==='all'?'':''+crFilter+' ') + 'requests found</td></tr>';
+}
+
+function submitCounselling() {
+  var langEl = document.querySelector('input[name="nc-lang-pref"]:checked');
+  post('/api/counselling', {
+    request_type: document.getElementById('ncType').value,
+    description: document.getElementById('ncDesc').value || null,
+    preferred_date: document.getElementById('ncDate').value || null,
+    preferred_time: document.getElementById('ncTime').value || null,
+    preferred_language: langEl ? langEl.value : null
+  }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Appointment booked! You will be contacted soon.', 'success');
+    closeModal('newCounsellingModal');
+    ['ncDesc','ncDate','ncTime'].forEach(function(id){document.getElementById(id).value='';});
+    document.querySelectorAll('input[name="nc-lang-pref"]:checked').forEach(function(r){ r.checked = false; });
+    loadCounselling();
+  });
+}
+
+function cancelCounselling(id) {
+  if (!confirm('Cancel this counselling request?')) return;
+  put('/api/counselling/' + id + '/status', { status: 'cancelled' }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Request cancelled', 'success');
+    loadCounselling();
+  }).catch(function() {
+    // Fallback: the endpoint might differ
+    toast('Could not cancel. Please contact the centre.', 'error');
+  });
+}
+
+// ──────────────── DISCUSSIONS ────────────────
+function loadDiscussions() {
+  api('/api/discussions').then(function(list) {
+    allDiscussions = list || [];
+    renderDiscussions(allDiscussions);
+  });
+}
+
+function filterDiscussions() {
+  var q = document.getElementById('discSrch').value.toLowerCase();
+  var cat = document.getElementById('discCatFilter').value;
+  renderDiscussions(allDiscussions.filter(function(d) {
+    return (!q || d.title.toLowerCase().includes(q)) && (!cat || d.category === cat);
+  }));
+}
+
+function renderDiscussions(list) {
+  document.getElementById('discussionsBody').innerHTML = list.map(function(d) {
+    return '<tr><td><strong>' + esc(d.title) + '</strong></td><td><span class="badge badge-blue">' + esc(d.category) + '</span></td><td>' + esc(d.author_name) + '</td><td>' + (d.reply_count||0) + '</td><td>' + (d.views||0) + '</td><td>' + fmtDate(d.created_at) + '</td><td><button class="btn btn-sm btn-outline" onclick="openDiscussion(' + d.id + ')">View / Reply</button></td></tr>';
+  }).join('') || '<tr><td colspan="7" class="empty-row">No discussions yet. Ask the first question!</td></tr>';
+}
+
+function submitDiscussion() {
+  var title = document.getElementById('ndTitle').value.trim();
+  var content = document.getElementById('ndContent').value.trim();
+  if (!title || !content) { toast('Title and details are required', 'error'); return; }
+  post('/api/discussions', { title: title, content: content, category: document.getElementById('ndCategory').value }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Discussion posted!', 'success');
+    closeModal('newDiscussionModal');
+    document.getElementById('ndTitle').value = ''; document.getElementById('ndContent').value = '';
+    loadDiscussions();
+  });
+}
+
+function openDiscussion(id) {
+  currentDiscussionId = id;
+  api('/api/discussions/' + id).then(function(d) {
+    document.getElementById('ddTitle').textContent = d.title;
+    document.getElementById('ddMeta').textContent = 'Posted by ' + d.author_name + ' · ' + fmtDate(d.created_at) + ' · ' + d.views + ' views · ' + (d.replies||[]).length + ' replies';
+    document.getElementById('ddContent').textContent = d.content;
+    document.getElementById('ddReplies').innerHTML = (d.replies||[]).map(function(r) {
+      return '<div class="reply-item"><div><span class="reply-author">' + esc(r.author_name) + '</span><span class="reply-time">' + fmtDate(r.created_at) + '</span></div><div class="reply-content">' + esc(r.content) + '</div></div>';
+    }).join('') || '<div style="color:var(--text4);font-size:.8rem;padding:8px 0">No replies yet. Be the first!</div>';
+    document.getElementById('ddReplyInput').value = '';
+    openModal('discussionDetailModal');
+  });
+}
+
+function submitReply() {
+  var content = document.getElementById('ddReplyInput').value.trim();
+  if (!content) { toast('Please write your reply', 'error'); return; }
+  post('/api/discussions/' + currentDiscussionId + '/reply', { content: content }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Reply posted', 'success');
+    openDiscussion(currentDiscussionId);
+    loadDiscussions();
+  });
+}
+
+// ──────────────── TALENTS ────────────────
+var activeTalentTab = 'all';
+function switchTalentTab(tab, el) {
+  activeTalentTab = tab;
+  document.querySelectorAll('#panel-talents .tabs .tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  document.querySelectorAll('.tab-panel[id^="talentTab-"]').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('talentTab-' + tab).classList.add('active');
+  if (tab === 'all') loadTalents();
+  else loadMyTalents();
+}
+
+function loadTalents() {
+  var cat = document.getElementById('talentCatFilter').value;
+  var url = '/api/talents' + (cat ? '?category=' + cat : '');
+  api(url).then(function(list) {
+    renderTalentGrid('talentsGrid', list || []);
+  });
+}
+
+function loadMyTalents() {
+  api('/api/talents?my=1').then(function(list) {
+    if (list && list.error) { document.getElementById('myTalentsGrid').innerHTML = '<div style="text-align:center;padding:30px;color:var(--text4)">Submit an achievement to see it here.</div>'; return; }
+    renderTalentGrid('myTalentsGrid', list || [], true);
+  }).catch(function() {
+    document.getElementById('myTalentsGrid').innerHTML = '<div style="text-align:center;padding:30px;color:var(--text4)">Submit an achievement to see it here.</div>';
+  });
+}
+
+function renderTalentGrid(containerId, list, showStatus) {
+  var catColors = { art:'badge-red', music:'badge-purple', science:'badge-blue', sports:'badge-green', literature:'badge-gold', technology:'badge-orange', other:'badge-blue' };
+  document.getElementById(containerId).innerHTML = list.map(function(t) {
+    return '<div class="talent-card">' +
+      '<div class="talent-card-body">' +
+        '<div style="display:flex;gap:6px;margin-bottom:6px"><span class="badge ' + (catColors[t.category]||'badge-blue') + '">' + esc(t.category) + '</span>' + (showStatus ? '<span class="badge ' + (t.is_approved?'badge-green':'badge-orange') + '">' + (t.is_approved?'Approved':'Pending') + '</span>' : '') + '</div>' +
+        '<div class="talent-title">' + esc(t.title) + '</div>' +
+        '<div class="talent-meta">' + esc(t.student_name||'') + (t.institution_name?' · '+esc(t.institution_name):'') + '</div>' +
+        '<div class="talent-desc">' + esc((t.description||'').substring(0,100)) + (t.description&&t.description.length>100?'...':'') + '</div>' +
+        '<div class="talent-foot"><span style="font-size:.7rem;color:var(--text4)">' + fmtDate(t.created_at) + '</span>' +
+        (!showStatus ? '<button class="btn btn-sm btn-outline" onclick="likeTalent('+t.id+',this)">&#9733; ' + (t.likes||0) + '</button>' : '') + '</div>' +
+      '</div></div>';
+  }).join('') || '<div style="text-align:center;padding:30px;color:var(--text4)">' + (showStatus?'No submissions yet. Share your achievement!':'No approved talents yet.') + '</div>';
+}
+
+function likeTalent(id, btn) {
+  post('/api/talents/' + id + '/like', {}).then(function(r) {
+    if (r.error) { toast(r.error,'error'); return; }
+    loadTalents();
+  });
+}
+
+function submitTalent() {
+  var title = document.getElementById('ntTitle').value.trim();
+  var desc = document.getElementById('ntDesc').value.trim();
+  if (!title || !desc) { toast('Title and description are required', 'error'); return; }
+  post('/api/talents', {
+    title: title, description: desc,
+    category: document.getElementById('ntCategory').value,
+    media_url: document.getElementById('ntMedia').value || null,
+    achievement_date: document.getElementById('ntDate').value || null
+  }).then(function(r) {
+    if (r.error) { toast(r.error, 'error'); return; }
+    toast('Submitted for approval!', 'success');
+    closeModal('newTalentModal');
+    ['ntTitle','ntDesc','ntMedia','ntDate'].forEach(function(id){document.getElementById(id).value='';});
+  });
+}
+
+// ──────────────── GALLERY ────────────────
+var activeGalTab = 'image';
+function switchGalTab(type, el) {
+  activeGalTab = type;
+  document.querySelectorAll('#panel-gallery .tabs .tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  document.querySelectorAll('.tab-panel[id^="galTab-"]').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('galTab-' + type).classList.add('active');
+  loadGallery(type);
+}
+
+function loadGallery(type) {
+  type = type || activeGalTab;
+  var cat = type === 'image' ? document.getElementById('galCatFilterImg').value : '';
+  var url = '/api/gallery?type=' + (type === 'image' ? 'image' : 'video') + (cat ? '&category=' + cat : '');
+  api(url).then(function(list) {
+    var id = type === 'image' ? 'galGridImages' : 'galGridVideos';
+    document.getElementById(id).innerHTML = (list||[]).map(function(g) {
+      if (type === 'image' || g.file_type === 'image') {
+        return '<div class="gal-thumb" onclick="openLightbox(\'' + g.file_path + '\',\'' + esc(g.title) + '\')"><img src="' + g.file_path + '" alt="' + esc(g.title) + '" loading="lazy"><div class="gal-caption">' + esc(g.title) + '</div></div>';
+      } else {
+        return '<div class="gal-thumb"><video src="' + g.file_path + '" muted playsinline onclick="this.paused?this.play():this.pause()"></video><div class="gal-play">&#9654;</div><div class="gal-caption">' + esc(g.title) + '</div></div>';
+      }
+    }).join('') || '<div style="text-align:center;padding:30px;color:var(--text4)">No ' + (type==='image'?'photos':'videos') + ' yet</div>';
+  });
+}
+
+function openLightbox(src, caption) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCaption').textContent = caption;
+  openModal('lightboxModal');
+}
+
+function submitGalleryUpload() {
+  var file = document.getElementById('ugFile').files[0];
+  var errEl = document.getElementById('ugError');
+  errEl.textContent = '';
+  if (!file) { errEl.textContent = 'Please choose a file.'; return; }
+  if (file.size > 10 * 1024 * 1024) { errEl.textContent = 'File exceeds 10 MB limit.'; return; }
+  var type = document.getElementById('ugType').value;
+  var fd = new FormData();
+  fd.append('file', file);
+  fd.append('title', document.getElementById('ugTitle').value || file.name);
+  fd.append('category', document.getElementById('ugCategory').value);
+  document.getElementById('ugSubmitBtn').disabled = true;
+  fetch('/api/gallery/' + type, { method: 'POST', credentials: 'include', body: fd })
+    .then(function(r){ return r.json(); }).then(function(r) {
+      document.getElementById('ugSubmitBtn').disabled = false;
+      if (r.error) { errEl.textContent = r.error; return; }
+      toast('Uploaded! Will appear after approval.', 'success');
+      closeModal('uploadGalleryModal');
+      document.getElementById('ugFile').value = ''; document.getElementById('ugTitle').value = '';
+    }).catch(function(){ document.getElementById('ugSubmitBtn').disabled = false; errEl.textContent = 'Upload failed.'; });
+}
+
+// ──────────────── CAREER GUIDANCE ────────────────
+var careerData = {};
+function loadCareer() {
+  if (Object.keys(careerData).length) return;
+  api('/api/career/resources').then(function(list) {
+    careerData.all = list || [];
+    switchCareerTab('articles', document.querySelector('#panel-career .tabs .tab'));
+  });
+  api('/api/career/sessions').then(function(list) {
+    careerData.sessions = list || [];
+    renderCareerTable('carSessions', list || [], ['title','speaker','session_date','venue']);
+  });
+}
+
+function switchCareerTab(tab, el) {
+  document.querySelectorAll('#panel-career .tabs .tab').forEach(function(t){t.classList.remove('active');});
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.tab-panel[id^="carTab-"]').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('carTab-' + tab).classList.add('active');
+  if (tab === 'sessions') { if (careerData.sessions) renderCareerTable('carSessions', careerData.sessions, ['title','speaker','session_date','venue']); return; }
+  var categoryMap = { articles: ['career_options','guidance','article','general'], scholarship: ['scholarship','fellowships'], govt_jobs: ['government_jobs','govt_jobs','competitive_exams'], skill_dev: ['skill_development','skill','training','internship','vocational'] };
+  var keys = categoryMap[tab] || [];
+  var filtered = (careerData.all||[]).filter(function(r) {
+    if (!keys.length) return true;
+    return keys.some(function(k){ return (r.category||'').toLowerCase().includes(k) || (r.resource_type||'').toLowerCase().includes(k); });
+  });
+  var idMap = { articles:'carArticles', scholarship:'carScholarship', govt_jobs:'carGovtJobs', skill_dev:'carSkillDev' };
+  var tid = idMap[tab];
+  if (!tid) return;
+  document.getElementById(tid).innerHTML = filtered.map(function(r) {
+    return '<tr><td><strong>' + esc(r.title) + (r.url ? ' <a href="'+r.url+'" target="_blank" rel="noopener" style="font-size:.73rem;color:var(--primary)">&#8599; Open</a>' : '') + '</strong><div style="font-size:.76rem;color:var(--text3);margin-top:2px">' + esc((r.description||'').substring(0,100)) + '</div></td><td>' + esc(r.category||'-') + '</td><td><span class="badge badge-blue">' + esc(r.resource_type||'-') + '</span></td><td>' + fmtDate(r.created_at) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="empty-row">No ' + tab.replace('_',' ') + ' resources yet</td></tr>';
+}
+
+function renderCareerTable(tbodyId, list, fields) {
+  document.getElementById(tbodyId).innerHTML = list.map(function(r) {
+    return '<tr>' + fields.map(function(f) { return '<td>' + esc(String(r[f]||'-')) + '</td>'; }).join('') + '</tr>';
+  }).join('') || '<tr><td colspan="' + fields.length + '" class="empty-row">No items yet</td></tr>';
+}
+
+// ──────────────── DOWNLOADS ────────────────
+var dlLoaded = false;
+function loadDownloads() {
+  if (dlLoaded) return;
+  dlLoaded = true;
+  // Notices tab — show all pinned + important
+  api('/api/notices').then(function(list) {
+    var imp = (list||[]).filter(function(n){ return n.is_pinned || n.priority==='urgent' || n.priority==='high'; });
+    document.getElementById('dlNoticesList').innerHTML = imp.map(function(n) {
+      return '<div class="dl-card"><div class="dl-icon notice">&#128196;</div><div class="dl-info"><div class="dl-title">' + esc(n.title) + '</div><div class="dl-meta">' + fmtDate(n.created_at) + ' · ' + esc(n.category) + (n.is_pinned?' · Pinned':'') + '</div></div><button class="btn btn-sm btn-outline" onclick="dlNoticeItem(' + n.id + ')">Download</button></div>';
+    }).join('') || '<div style="color:var(--text4);font-size:.82rem;padding:16px">No important notices to download</div>';
+  });
+
+  // Forms — static list
+  var staticForms = [
+    { name:'Counselling Request Form', desc:'Physical form to book a counselling session at the centre', icon:'form' },
+    { name:'Student Registration Form', desc:'Offline registration form for new student enrollment', icon:'form' },
+    { name:'Event Participation Form', desc:'Form to register for district-level events manually', icon:'form' },
+    { name:'Scholarship Application Form', desc:'Application form for scholarships under DYEDC', icon:'form' },
+    { name:'Talent Showcase Nomination', desc:'Nomination form for district talent recognition', icon:'form' },
+    { name:'Grievance / Feedback Form', desc:'Submit feedback or raise a concern about portal services', icon:'form' }
+  ];
+  document.getElementById('formsStaticList').innerHTML = staticForms.map(function(f) {
+    return '<div class="dl-card"><div class="dl-icon '+f.icon+'">&#128196;</div><div class="dl-info"><div class="dl-title">'+esc(f.name)+'</div><div class="dl-meta">'+esc(f.desc)+'</div></div><button class="btn btn-sm btn-outline" onclick="alert(\'Please visit the DYEDC Anantnag centre to obtain this form, or contact: dyedc@anantnag.gov.in\')">Get Form</button></div>';
+  }).join('');
+
+  // PDFs — career resources with URLs
+  api('/api/career/resources').then(function(list) {
+    var withUrls = (list||[]).filter(function(r){ return r.url; });
+    document.getElementById('dlPdfList').innerHTML = withUrls.map(function(r) {
+      return '<div class="dl-card"><div class="dl-icon pdf">PDF</div><div class="dl-info"><div class="dl-title">' + esc(r.title) + '</div><div class="dl-meta">' + esc(r.category||'Resource') + ' · ' + fmtDate(r.created_at) + '</div></div><a href="'+r.url+'" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Open</a></div>';
+    }).join('') || '<div style="color:var(--text4);font-size:.82rem;padding:16px">No PDF resources uploaded yet</div>';
+  });
+}
+
+function switchDlTab(tab, el) {
+  document.querySelectorAll('#panel-downloads .tabs .tab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  document.querySelectorAll('.tab-panel[id^="dlTab-"]').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('dlTab-' + tab).classList.add('active');
+}
+
+function dlNoticeItem(id) {
+  var n = allNotices.find(function(x){ return x.id === id; });
+  if (!n) { toast('Notice not loaded. Open Notices panel first.', 'error'); return; }
+  currentNotice = n;
+  downloadNoticeText();
+}
+
+// ──────────────── NOTIFICATIONS ────────────────
+function loadNotifications() {
+  api('/api/notifications').then(function(data) {
+    var list = data.notifications || [];
+    document.getElementById('notifList').innerHTML = list.map(function(n) {
+      return '<div class="notif-row ' + (n.is_read?'read':'unread') + '" onclick="markRead('+n.id+')">' +
+        '<div class="notif-dot"></div>' +
+        '<div><div class="notif-title">' + esc(n.title) + '</div>' +
+        '<div class="notif-msg">' + esc(n.message) + '</div>' +
+        '<div class="notif-date">' + fmtDate(n.created_at) + '</div></div></div>';
+    }).join('') || '<div class="empty-msg" style="padding:30px;text-align:center;color:var(--text4)">No notifications yet</div>';
+    updateUnreadBadge(data.unread || 0);
+  });
+}
+function markRead(id) { put('/api/notifications/' + id + '/read', {}).then(function(){ loadNotifications(); }); }
+function markAllRead() { put('/api/notifications/read', {}).then(function(){ loadNotifications(); }); }
+function updateUnreadBadge(n) {
+  var b = document.getElementById('unreadBadge');
+  if (n > 0) { b.textContent = n; b.style.display = ''; } else { b.style.display = 'none'; }
+}
+
+// ──────────────── GATE LOGIN ────────────────
+
+// ──────────────── AUTH INIT ────────────────
+api('/api/auth/me').then(function(user) {
+  if (user && !user.error && (user.role === 'student' || user.role === 'alumni')) {
+    currentUser = user;
+    document.getElementById('gateOverlay').classList.add('hidden');
+    document.getElementById('mainArea').style.display = 'flex';
+    document.getElementById('topbarUser').textContent = user.full_name;
+    document.getElementById('sidebarName').textContent = user.full_name.split(' ')[0] + "'s Dashboard";
+    setWelcome(user);
+    loadDashboard();
+    api('/api/notices').then(function(n){ allNotices = n||[]; });
+  } else {
+    window.location.href = '/?login_required=citizen';
+  }
+}).catch(function(){
+  window.location.href = '/?login_required=citizen';
+});
+</script>
+</body>
+</html>
